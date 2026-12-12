@@ -1,0 +1,18 @@
+{
+  "id": "ml-engineer",
+  "label": "ML / AI Engineer, Data Scientist",
+  "include": "machine learning|\\bml\\b|\\bai\\b engineer|data scientist|llm|computer vision|\\bnlp\\b|deep learning",
+  "exclude": "",
+  "dou": [
+    "AI/ML",
+    "Data Science"
+  ],
+  "djinni": [
+    "Data Science"
+  ],
+  "djinniVerified": [
+    "Data Science"
+  ],
+  "linkedin": "machine learning engineer",
+  "skills": "Python, PyTorch or TensorFlow, ML pipelines, LLMs, statistics, MLOps"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "backend-dotnet",
+  "label": ".NET Developer",
+  "include": "\\.net|c#|asp\\.net",
+  "exclude": "",
+  "dou": [
+    ".NET"
+  ],
+  "djinni": [
+    ".NET"
+  ],
+  "djinniVerified": [],
+  "linkedin": ".net developer",
+  "skills": "C#, .NET, ASP.NET Core, SQL Server, Azure"
+}

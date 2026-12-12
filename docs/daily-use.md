@@ -12,7 +12,7 @@ Keep the window open. Nothing else is needed: the workflows are published and ru
 
 ## Reading a card
 
-The bot speaks Russian in Telegram (cards, hints, tips); cover letters and CVs are in English. A card looks like this (translated):
+The bot speaks the language set in `language` (English, Ukrainian or Russian); cover letters and CVs are in English. A card looks like this:
 
 ```
 ⭐ 🟢 82 · apply · dream company · 🔎 Djinni
@@ -54,6 +54,9 @@ Usually nothing is broken:
 
 To check, open Job Hunter → Executions, find a run that took more than a few seconds and look at the item counts between nodes. See [troubleshooting.md](troubleshooting.md).
 
-## Silence alert
+## Daily report
 
-Once a day at 10:07 you may get "🔕 Тишина в источниках" (silence in sources): a source has returned nothing for too long. Follow the hint in the message.
+Once a day at 10:07 the bot sends:
+
+- **📊 Yesterday:** found, new, scored and sent, plus why the rest was dropped (other roles, level, office, low score...). If "sent" is zero for days, this tells you which filter to loosen.
+- **🔕 Silence in sources**, only when needed: a source returned nothing longer than its limit. Usually a changed site or LinkedIn emails that were opened before the bot read them.

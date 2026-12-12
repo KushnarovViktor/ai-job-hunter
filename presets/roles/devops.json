@@ -1,0 +1,18 @@
+{
+  "id": "devops",
+  "label": "DevOps / SRE / Cloud Engineer",
+  "include": "devops|\\bsre\\b|site reliability|cloud engineer|platform engineer|kubernetes|infrastructure engineer|sysadmin|system administrator",
+  "exclude": "",
+  "dou": [
+    "DevOps",
+    "SysAdmin"
+  ],
+  "djinni": [
+    "DevOps"
+  ],
+  "djinniVerified": [
+    "DevOps"
+  ],
+  "linkedin": "devops engineer",
+  "skills": "AWS/GCP/Azure, Kubernetes, Terraform, CI/CD, monitoring, Linux"
+}

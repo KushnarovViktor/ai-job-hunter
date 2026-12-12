@@ -1,0 +1,15 @@
+{
+  "id": "ios",
+  "label": "iOS Developer",
+  "include": "\\bios\\b|swift(?!ui designer)",
+  "exclude": "tester|qa\\b",
+  "dou": [
+    "iOS/macOS"
+  ],
+  "djinni": [
+    "iOS"
+  ],
+  "djinniVerified": [],
+  "linkedin": "ios developer",
+  "skills": "Swift, SwiftUI/UIKit, Combine, REST, App Store release"
+}

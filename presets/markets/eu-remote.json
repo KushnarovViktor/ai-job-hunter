@@ -1,0 +1,25 @@
+{
+  "id": "eu-remote",
+  "label": "Europe, remote",
+  "status": "preview",
+  "rates": {
+    "EUR": 0.92,
+    "PLN": 3.9,
+    "UAH": 42
+  },
+  "salaryCurrency": "EUR",
+  "adapters": [
+    "linkedin-search",
+    "linkedin-email",
+    "ats",
+    "remote-boards"
+  ],
+  "linkedin": {
+    "geoId": "91000000",
+    "location": "European Union"
+  },
+  "telegramChannels": [],
+  "officeTitle": "(?<![\\p{L}])(office|on.?site|onsite|hybrid)(?![\\p{L}])",
+  "locationAllow": "europe|emea|eu\\b|cet|eet|gmt|remote|worldwide|anywhere",
+  "sanctionedHint": true
+}

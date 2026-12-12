@@ -1,0 +1,15 @@
+{
+  "id": "recruiter",
+  "label": "Recruiter / HR",
+  "include": "recruiter|talent acquisition|\\bhr\\b|people partner|sourcer|рекрутер",
+  "exclude": "",
+  "dou": [
+    "HR"
+  ],
+  "djinni": [
+    "HR"
+  ],
+  "djinniVerified": [],
+  "linkedin": "it recruiter",
+  "skills": "sourcing, interviewing, ATS, employer branding"
+}

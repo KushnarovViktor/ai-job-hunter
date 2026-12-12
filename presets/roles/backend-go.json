@@ -1,0 +1,15 @@
+{
+  "id": "backend-go",
+  "label": "Go Developer",
+  "include": "\\bgo\\b developer|golang|\\bgo\\b engineer",
+  "exclude": "",
+  "dou": [
+    "Golang"
+  ],
+  "djinni": [
+    "Golang"
+  ],
+  "djinniVerified": [],
+  "linkedin": "golang developer",
+  "skills": "Go, microservices, gRPC, PostgreSQL, Kubernetes"
+}

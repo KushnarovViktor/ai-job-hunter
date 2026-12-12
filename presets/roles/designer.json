@@ -1,0 +1,17 @@
+{
+  "id": "designer",
+  "label": "UI/UX / Product Designer",
+  "include": "designer|ui/ux|ux/ui|\\bux\\b|\\bui\\b|дизайнер",
+  "exclude": "",
+  "dou": [
+    "Design"
+  ],
+  "djinni": [
+    "Design"
+  ],
+  "djinniVerified": [
+    "Design"
+  ],
+  "linkedin": "product designer",
+  "skills": "Figma, UX research, design systems, prototyping, UI"
+}

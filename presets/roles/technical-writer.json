@@ -1,0 +1,15 @@
+{
+  "id": "technical-writer",
+  "label": "Technical Writer",
+  "include": "technical writer|documentation|техн.*письмен",
+  "exclude": "",
+  "dou": [
+    "Technical Writer"
+  ],
+  "djinni": [
+    "Technical Writing"
+  ],
+  "djinniVerified": [],
+  "linkedin": "technical writer",
+  "skills": "docs-as-code, API documentation, Markdown, information architecture"
+}

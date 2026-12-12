@@ -1,0 +1,15 @@
+{
+  "id": "scrum-master",
+  "label": "Scrum Master / Agile Coach",
+  "include": "scrum master|agile coach",
+  "exclude": "",
+  "dou": [
+    "Scrum Master"
+  ],
+  "djinni": [
+    "Scrum Master"
+  ],
+  "djinniVerified": [],
+  "linkedin": "scrum master",
+  "skills": "Scrum, Kanban, facilitation, team metrics, Jira"
+}

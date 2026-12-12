@@ -1,0 +1,15 @@
+{
+  "id": "backend-php",
+  "label": "PHP Developer",
+  "include": "\\bphp\\b|laravel|symfony|wordpress",
+  "exclude": "",
+  "dou": [
+    "PHP"
+  ],
+  "djinni": [
+    "PHP"
+  ],
+  "djinniVerified": [],
+  "linkedin": "php developer",
+  "skills": "PHP, Laravel or Symfony, MySQL, REST"
+}

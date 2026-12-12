@@ -1,0 +1,18 @@
+{
+  "id": "release-manager",
+  "label": "Release Manager",
+  "include": "release (manager|engineer|coordinator)|релиз",
+  "exclude": "",
+  "dou": [
+    "Project Manager",
+    "DevOps"
+  ],
+  "djinni": [
+    "Project Manager"
+  ],
+  "djinniVerified": [
+    "Project Manager"
+  ],
+  "linkedin": "release manager",
+  "skills": "release planning, change management, CI/CD awareness, coordination of QA and dev, Jira, go/no-go"
+}

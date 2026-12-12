@@ -1,0 +1,15 @@
+{
+  "name": "ai-job-hunter",
+  "version": "2.0.0-beta.1",
+  "private": true,
+  "description": "Free AI job search bot on n8n: collects IT vacancies, scores them with AI, sends Telegram cards",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "check": "node scripts/build.js --check",
+    "test": "node scripts/build.js && node --test \"tests/unit/*.test.js\"",
+    "config": "node scripts/config.js validate",
+    "roles": "node scripts/config.js roles"
+  }
+}

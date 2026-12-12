@@ -1,0 +1,16 @@
+{
+  "id": "sales",
+  "label": "Sales / Account / BizDev",
+  "include": "sales|account manager|account executive|business development|bizdev|lead generation|продаж",
+  "exclude": "",
+  "dou": [
+    "Sales",
+    "Account Manager"
+  ],
+  "djinni": [
+    "Sales"
+  ],
+  "djinniVerified": [],
+  "linkedin": "sales manager",
+  "skills": "B2B sales, lead generation, CRM, negotiations, English"
+}

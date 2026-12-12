@@ -1,0 +1,16 @@
+{
+  "id": "data-engineer",
+  "label": "Data Engineer",
+  "include": "data engineer|etl|dwh|big data",
+  "exclude": "",
+  "dou": [
+    "Data Engineer",
+    "Big Data"
+  ],
+  "djinni": [
+    "Data Engineer"
+  ],
+  "djinniVerified": [],
+  "linkedin": "data engineer",
+  "skills": "SQL, Python or Scala, Spark, Airflow, DWH, cloud data platforms"
+}

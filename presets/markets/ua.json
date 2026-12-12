@@ -1,0 +1,33 @@
+{
+  "id": "ua",
+  "label": "Ukraine",
+  "rates": {
+    "UAH": 42,
+    "EUR": 0.92,
+    "PLN": 3.9
+  },
+  "salaryCurrency": "USD",
+  "adapters": [
+    "dou",
+    "djinni",
+    "jooble",
+    "linkedin-search",
+    "linkedin-email",
+    "telegram",
+    "ats",
+    "remote-boards"
+  ],
+  "linkedin": {
+    "geoId": "102264497",
+    "location": "Ukraine"
+  },
+  "jooble": {
+    "host": "ua.jooble.org",
+    "location": "Україна"
+  },
+  "telegramChannels": [],
+  "officeTitle": "(?<![\\p{L}])(офіс|офис|office|on.?site|onsite|hybrid|гібрид|гибрид)(?![\\p{L}])",
+  "locationAllow": "ukraine|україна|украина|remote|віддалено|удаленно|worldwide|anywhere|europe|emea|cet|eet|gmt",
+  "sanctionedHint": true,
+  "himalayasCountry": "Ukraine"
+}

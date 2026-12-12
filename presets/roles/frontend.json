@@ -1,0 +1,17 @@
+{
+  "id": "frontend",
+  "label": "Front-end Developer",
+  "include": "front.?end|frontend|react(?! native)|angular|vue|javascript developer|typescript developer",
+  "exclude": "full.?stack",
+  "dou": [
+    "Front End"
+  ],
+  "djinni": [
+    "JavaScript"
+  ],
+  "djinniVerified": [
+    "JavaScript"
+  ],
+  "linkedin": "front end developer",
+  "skills": "JavaScript/TypeScript, React or Angular or Vue, HTML/CSS, state management, testing"
+}
