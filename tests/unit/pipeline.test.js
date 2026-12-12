@@ -117,3 +117,12 @@ test('buttons workflow: settings from config, parser reads a v2 card', () => {
   assert.match(out[0].row.Notes, /\$2500/);
   assert.match(out[0].new_text, /✅ Applied/);
 });
+
+test('nothing passes: Collect returns diagnostics, Build AI request skips it', () => {
+  const store = {};
+  const out = runNode(WF, 'Collect and filter', fakeN8n({ input: [{ data: '<rss></rss>' }], nodes: { 'Plan sources': [{ adapter: 'dou', meta: {} }] }, store })).map(i => i.json);
+  assert.equal(out.length, 1);
+  assert.deepEqual(out[0].diagnostics.parsed, { dou: 0 });
+  const built = runNode(WF, 'Build AI request', fakeN8n({ input: [{ error: {} }], nodes: { 'Collect and filter': out } }));
+  assert.equal(built.length, 0);
+});

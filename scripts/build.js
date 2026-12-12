@@ -65,7 +65,7 @@ function jobHunter() {
     code('Email to source', [660, 220], 'nodes/email.js', 'run(n8n)'),
     code('Collect and filter', [880, 0], 'nodes/collect.js', 'run(n8n)'),
     http('Fetch vacancy page', [1100, 0], {
-      url: '={{ $json.v.url }}', sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: UA }] }
+      url: "={{ $json.v ? $json.v.url : 'https://invalid.localhost/' }}", sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: UA }] }
     }, { ...textResponse, batching: { batch: { batchSize: 1, batchInterval: 1500 } } }),
     code('Build AI request', [1320, 0], 'nodes/ai.js', 'build(n8n)'),
     aiCall('AI call', [1540, 0]),

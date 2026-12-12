@@ -19,15 +19,28 @@ function responses(n8n) {
 }
 
 function run(n8n) {
+  const diag = { input: 0, plan: 0, parsed: {}, errors: [] };
+  try { return collect(n8n, diag); } catch (e) { return [{ json: { diagnostics: { ...diag, fatal: String(e && e.stack || e).slice(0, 800) } } }]; }
+}
+
+function collect(n8n, diag) {
   const ctx = boot(n8n);
   const { cfg, store, now, adapters } = ctx;
   const fresh = [];
   const perAdapter = {};
-  for (const { req, data, failed } of responses(n8n)) {
+  const list = responses(n8n);
+  diag.input = list.length;
+  try { diag.plan = n8n.$('Plan sources').all().length; } catch (e) { diag.plan = 'n/a: ' + e.message; }
+  for (const { req, data, failed } of list) {
     const a = adapters[req.adapter];
-    if (!a || failed) continue;
+    if (!a || failed) { diag.parsed[req.adapter || 'unknown'] = diag.parsed[req.adapter || 'unknown'] || (failed ? 'failed' : 'no adapter'); continue; }
     let raw = [];
-    try { raw = a.parse(data, req, ctx) || []; } catch (e) { memory.count(store, 'parseError:' + a.id, 1, now); continue; }
+    try { raw = a.parse(data, req, ctx) || []; } catch (e) {
+      memory.count(store, 'parseError:' + a.id, 1, now);
+      if (diag.errors.length < 3) diag.errors.push(a.id + ': ' + String(e && e.stack || e).slice(0, 300));
+      continue;
+    }
+    diag.parsed[a.id] = (typeof diag.parsed[a.id] === 'number' ? diag.parsed[a.id] : 0) + raw.length;
     perAdapter[a.id] = (perAdapter[a.id] || 0) + raw.length;
     for (const r of raw) {
       if (!r.title || !r.url) continue;
@@ -52,6 +65,8 @@ function run(n8n) {
   const waiting = Object.values(store.retry).sort((a, b) => a.first - b.first);
   for (const r of waiting.slice(0, Math.max(0, waiting.length - cfg.maxQueue))) { delete store.retry[r.v.id]; memory.count(store, 'drop:queue', 1, now); }
   memory.count(store, 'fresh', fresh.length, now);
+  // Nothing to score: return a diagnostics item so a manual run shows why (the next node ignores it)
+  if (!batch.length) return [{ json: { diagnostics: { ...diag, fresh: fresh.length, today: store.metrics[new Date(now).toISOString().slice(0, 10)], now: new Date(now).toISOString() } } }];
   return batch.map(v => ({ json: { v } }));
 }
 module.exports = { run, responses };
