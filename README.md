@@ -1,5 +1,9 @@
 # AI Job Hunter
 
+[![tests](https://github.com/KushnarovViktor/ai-job-hunter/actions/workflows/tests.yml/badge.svg)](https://github.com/KushnarovViktor/ai-job-hunter/actions/workflows/tests.yml) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71) ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+**English** · [Українська](README.uk.md)
+
 A free, self-hosted job search assistant for QA (and Project/Release Manager) roles in Ukraine, built on [n8n](https://n8n.io).
 
 Every 30 minutes it collects fresh vacancies from job boards, lets an AI score each one against **your** profile, and sends only the ones worth your time to Telegram as compact cards. From a card you get a tailored cover letter and a tailored CV PDF in one tap, and every application is logged to Google Sheets.
@@ -58,6 +62,10 @@ Offline tests for all Code nodes: `node tests/run.js` (45 checks: parsers, filte
 - **Truth only.** The AI writes letters and CVs only from facts you put in your profile. It never invents experience, tools or numbers; missing requirements go to "gaps".
 - **No scraping behind protection.** Only public feeds and APIs. Sites behind Cloudflare checks are not used.
 - **You apply yourself.** The bot finds, scores and prepares; sending the application is your decision.
+
+## Contributing
+
+Issues and pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
