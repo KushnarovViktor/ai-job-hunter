@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0-beta.1
+## 2.0.0 (2026-12-12)
 
 Universal template: any IT role, several markets, settings outside the workflows.
 
@@ -18,6 +18,9 @@ Universal template: any IT role, several markets, settings outside the workflows
 - Workflows generated from `src/` by `scripts/build.js`; offline tests run the generated nodes; CI checks the build.
 - Sheet columns `Notes` and `CV changes` (were Russian).
 - v1 moved to `legacy/v1`.
+- Verified in a live n8n 2.35 run: 70 source requests, 10 vacancies scored by Gemini, 10 cards delivered.
+- Fix found in the live run: literal `$('Node')` references so the n8n task runner passes upstream data.
+- Start script warns about missing Telegram and Gemini keys.
 
 ## 1.0.0 (2026-12-12)
 

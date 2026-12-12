@@ -1,6 +1,6 @@
 # AI Job Hunter
 
-[![tests](https://github.com/KushnarovViktor/ai-job-hunter/actions/workflows/tests.yml/badge.svg)](https://github.com/KushnarovViktor/ai-job-hunter/actions/workflows/tests.yml) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-2.0%20beta-orange)
+[![tests](https://github.com/KushnarovViktor/ai-job-hunter/actions/workflows/tests.yml/badge.svg)](https://github.com/KushnarovViktor/ai-job-hunter/actions/workflows/tests.yml) ![n8n](https://img.shields.io/badge/n8n-2.x-EA4B71) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![version](https://img.shields.io/badge/version-2.0-blue)
 
 **English** · [Українська](README.uk.md)
 
