@@ -13,9 +13,9 @@ const src = f => path.join(root, 'src', f);
 const id = name => crypto.createHash('md5').update(name).digest('hex').replace(/^(.{8})(.{4})(.{4})(.{4})(.{12}).*/, '$1-$2-$3-$4-$5');
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
-const code = (name, pos, entry, call) => ({
+const code = (name, pos, entry, call, refs = []) => ({
   id: id(name), name, type: 'n8n-nodes-base.code', typeVersion: 2, position: pos,
-  parameters: { jsCode: bundle(src(entry), call, path.join(root, 'src')) }
+  parameters: { jsCode: bundle(src(entry), call, path.join(root, 'src'), refs) }
 });
 const http = (name, pos, p, opts = {}) => ({
   id: id(name), name, type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, position: pos, onError: 'continueRegularOutput',
@@ -63,17 +63,17 @@ function jobHunter() {
       parameters: { options: { customEmailConfig: '["UNSEEN", ["OR", ["FROM", "jobalerts-noreply@linkedin.com"], ["FROM", "jobs-noreply@linkedin.com"]]]', forceReconnect: 30 } },
       credentials: { imap: { name: 'Gmail IMAP' } } },
     code('Email to source', [660, 220], 'nodes/email.js', 'run(n8n)'),
-    code('Collect and filter', [880, 0], 'nodes/collect.js', 'run(n8n)'),
+    code('Collect and filter', [880, 0], 'nodes/collect.js', 'run(n8n)', ['Plan sources']),
     http('Fetch vacancy page', [1100, 0], {
       url: "={{ $json.v ? $json.v.url : 'https://invalid.localhost/' }}", sendHeaders: true, headerParameters: { parameters: [{ name: 'User-Agent', value: UA }] }
     }, { ...textResponse, batching: { batch: { batchSize: 1, batchInterval: 1500 } } }),
-    code('Build AI request', [1320, 0], 'nodes/ai.js', 'build(n8n)'),
+    code('Build AI request', [1320, 0], 'nodes/ai.js', 'build(n8n)', ['Collect and filter']),
     aiCall('AI call', [1540, 0]),
-    code('Read AI answer', [1760, 0], 'nodes/ai-read.js', "run(n8n, 'Build AI request')"),
+    code('Read AI answer', [1760, 0], 'nodes/ai-read.js', "run(n8n, 'Build AI request')", ['Build AI request']),
     ifNode('Try next AI?', [1980, 0], '={{ $json.hasNext }}'),
     code('Next AI provider', [2200, 160], 'nodes/ai.js', 'next(n8n)'),
     aiCall('AI call (next provider)', [2420, 160]),
-    code('Read next AI answer', [2640, 160], 'nodes/ai-read.js', "run(n8n, 'Next AI provider')"),
+    code('Read next AI answer', [2640, 160], 'nodes/ai-read.js', "run(n8n, 'Next AI provider')", ['Next AI provider']),
     code('Decide and render', [2860, 0], 'nodes/decide.js', 'run(n8n)'),
     sendTelegram('Send to Telegram', [3080, 0]),
     schedule('Daily at 10:07', [2640, -220], { interval: [{ field: 'cronExpression', expression: '7 10 * * *' }] }),

@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 
-function bundle(entry, call, root) {
+function bundle(entry, call, root, refs = []) {
   const mods = new Map();
   const visit = file => {
     const key = path.relative(root, file).replace(/\\/g, '/');
@@ -26,7 +26,10 @@ function bundle(entry, call, root) {
 const __defs = {}, __cache = {};
 function __req(k) { if (__cache[k]) return __cache[k].exports; const m = (__cache[k] = { exports: {} }); __defs[k](m, m.exports, __req); return m.exports; }
 ${body}
-const n8n = { $input, $, $env, $getWorkflowStaticData, now: Date.now() };
+${refs.length ? `// n8n sends a node's data to the Code task runner only when the code calls $('Node name') with a literal name.
+// The bundle reaches nodes through n8n.$(name), so the literal calls are listed here.
+const __nodes = { ${refs.map(r => `${JSON.stringify(r)}: () => $(${JSON.stringify(r)})`).join(', ')} };
+` : ''}const n8n = { $input, $: ${refs.length ? 'name => (__nodes[name] ? __nodes[name]() : $(name))' : '$'}, $env, $getWorkflowStaticData, now: Date.now() };
 return __req(${JSON.stringify(main)}).${call};
 `;
 }

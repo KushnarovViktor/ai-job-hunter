@@ -126,3 +126,16 @@ test('nothing passes: Collect returns diagnostics, Build AI request skips it', (
   const built = runNode(WF, 'Build AI request', fakeN8n({ input: [{ error: {} }], nodes: { 'Collect and filter': out } }));
   assert.equal(built.length, 0);
 });
+
+test('every Code node that reads another node names it literally (n8n task runner only sends those)', () => {
+  const fs = require('fs');
+  for (const f of ['job-hunter.json', 'telegram-buttons.json']) {
+    const wf = JSON.parse(fs.readFileSync(require('path').join(__dirname, '../../workflows', f), 'utf8'));
+    for (const n of wf.nodes.filter(x => x.parameters.jsCode && x.parameters.jsCode.includes('n8n.$('))) {
+      for (const [, name] of n.parameters.jsCode.matchAll(/n8n\.\$\((?:'([^']+)'|prevNode)\)/g)) {
+        if (name) assert.ok(n.parameters.jsCode.includes(`$("${name}")`) || n.parameters.jsCode.includes(`$('${name}')`), `${f} / ${n.name}: ${name}`);
+      }
+      if (n.parameters.jsCode.includes('n8n.$(prevNode)')) assert.match(n.parameters.jsCode, /const __nodes = \{ "/, n.name);
+    }
+  }
+});
