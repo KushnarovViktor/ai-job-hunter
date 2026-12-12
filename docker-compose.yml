@@ -1,0 +1,18 @@
+# Optional: run n8n in Docker on any computer or server (works 24/7, also on Windows).
+# 1) cp .env.example .env and fill in your keys  2) docker compose up -d  3) open http://localhost:5678
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file: .env
+    environment:
+      - N8N_CONCURRENCY_PRODUCTION_LIMIT=1
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - GENERIC_TIMEZONE=Europe/Kyiv
+      - TZ=Europe/Kyiv
+    volumes:
+      - n8n_data:/home/node/.n8n
+volumes:
+  n8n_data:

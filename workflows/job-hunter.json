@@ -1,0 +1,1111 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "name": "Каждые 30 минут",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        5552
+      ],
+      "id": "8017ac5e-5838-4316-8703-076a8fc597a9"
+    },
+    {
+      "parameters": {
+        "url": "https://jobs.dou.ua/vacancies/feeds/?category=QA",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "application/rss+xml, application/xml;q=0.9, */*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "uk-UA,uk;q=0.9,en;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "RSS DOU",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1296,
+        5552
+      ],
+      "id": "fde3f6a3-23b9-4561-9f08-5df7b6944667",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://t.me/s/ingamejob_qa",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "uk-UA,uk;q=0.9,en;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Telegram InGameJob",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -864,
+        5552
+      ],
+      "executeOnce": true,
+      "id": "553fe973-8b34-4fa0-98a6-f62af4de58b5",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://t.me/s/remote_qa_jobs",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "uk-UA,uk;q=0.9,en;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "Telegram Remote QA Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -640,
+        5552
+      ],
+      "executeOnce": true,
+      "id": "664780ea-28f6-4bcf-ae25-2506c0fac759",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://djinni.co/jobs/rss/?primary_keyword=QA",
+        "options": {}
+      },
+      "name": "RSS Djinni",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -1088,
+        5552
+      ],
+      "executeOnce": true,
+      "id": "f1d6c426-e195-4626-8ca4-b5d41a277adf",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        }
+      },
+      "name": "Раз в сутки",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        5776
+      ],
+      "id": "fdcaa8e8-aa97-425c-b654-104fa51ce7d8"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://ua.jooble.org/api/{{ $env.JOOBLE_API_KEY }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"keywords\": \"manual QA\", \"location\": \"\", \"ResultOnPage\": 50}",
+        "options": {}
+      },
+      "name": "Jooble",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        5776
+      ],
+      "id": "6786d930-9b17-4e27-8b38-e3afa86b669e",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Настройки\nconst MAX_PER_RUN = 10;      // не больше 10 карточек за один запуск\nconst MAX_AGE_DAYS = 4;      // только вакансии за последние 4 дня\nconst SALARY_FLOOR = 2000;   // если зарплата указана и её максимум ниже, вакансия отсекается\nconst UAH_PER_USD = 42;      // примерный курс для зарплат в гривнах\n\nconst EXCLUDE_LATIN = /\\b(aqa|sdet|trainee|intern|internship|junior|head)\\b|qa automation|automation qa|automation engineer|automation test|field test|embedded|hardware/i;\nconst EXCLUDE_CYR = /(стаж|польов|тестувальник бпла|пілот)/i;\n// PM-трек: Project, Delivery, Technical Project и Release Manager (Product Manager не берём)\nconst PM_RE = /project manager|delivery manager|release manager|technical pm|\\btpm\\b|менеджер про[єе]кт|про[єе]ктн\\S* менеджер/i;\nconst QA_RE = /\\bqa\\b|quality|test|тестув/i;\nconst PM_EXCLUDE = /product manager|product owner|coordinator|координатор|assistant|account manager|marketing|маркетинг|sales|продаж|seo|construction|будівн|relocation/i;\nconst REMOTE = /(віддалено|remote|удал[её]нн?о|дистанц)/i;\n\nconst decode = s => String(s || '')\n  .replace(/&nbsp;/g, ' ').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&#x27;/g, \"'\")\n  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');\nconst strip = s => decode(decode(String(s || '').replace(/<!\\[CDATA\\[|\\]\\]>/g, '')).replace(/<[^>]*>/g, ' '))\n  .replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim();\nconst esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nfunction parseRss(xml) {\n  const items = [];\n  const re = /<item>([\\s\\S]*?)<\\/item>/g;\n  let m;\n  while ((m = re.exec(xml))) {\n    const b = m[1];\n    const tag = t => {\n      const r = b.match(new RegExp('<' + t + '[^>]*>([\\\\s\\\\S]*?)</' + t + '>'));\n      return r ? r[1].replace(/^<!\\[CDATA\\[|\\]\\]>$/g, '').trim() : '';\n    };\n    items.push({ title: tag('title'), link: decode(tag('link')), pubDate: tag('pubDate'), description: tag('description') });\n  }\n  return items;\n}\n\nconst TG_CHANNELS = { 'InGameJob': 'ingamejob_qa', 'Remote QA Jobs': 'remote_qa_jobs' };\nconst TG_ALL_REMOTE = { 'Remote QA Jobs': true }; // канал публикует только удалённые вакансии\n\nfunction parseTgChannel(html, channel, allRemote) {\n  const items = [];\n  const parts = html.split('data-post=\"' + channel + '/').slice(1);\n  for (const p of parts) {\n    const idm = p.match(/^(\\d+)/);\n    const tm = p.match(/<div class=\"tgme_widget_message_text[^\"]*\"[^>]*>([\\s\\S]*?)<\\/div>/);\n    if (!idm || !tm) continue;\n    const lines = decode(tm[1].replace(/<br\\s*\\/?>/gi, '\\n').replace(/<[^>]*>/g, ''))\n      .split('\\n').map(s => s.trim()).filter(Boolean);\n    if (!lines.length) continue;\n    if (/^#|top_vacancies/i.test(lines[0])) continue;              // подборки и рекламные посты\n    const title0 = lines[0].replace(/^[^\\p{L}\\p{N}]+/u, '');\n    if (title0.length > 90) continue;                              // длинный первый абзац: это не вакансия\n    const title = lines[0].replace(/^[^\\p{L}\\p{N}]+/u, '').replace(/[^\\p{L}\\p{N})\\]]+$/u, '').slice(0, 120);\n    const cm = lines.join('\\n').match(/(?:Company|Компанія|Компания)\\s*[:\\-]\\s*(.+)/i);\n    if (channel === 'ingamejob_qa' && !cm) continue;               // у InGameJob вакансия всегда с Company\n    const dt = p.match(/<time[^>]+datetime=\"([^\"]+)\"/);\n    const links = [...p.matchAll(/href=\"(https?:\\/\\/[^\"]+)\"/g)].map(x => decode(x[1]))\n      .filter(u => !/^https?:\\/\\/(t\\.me|telegram\\.org|cdn\\d*\\.telesco\\.pe)/.test(u));\n    const jobLink = links.find(u => /ingamejob\\.com\\/(?:en\\/)?job\\//.test(u)) || links[0];\n    items.push({\n      title,\n      company: cm ? cm[1].trim() : '',\n      link: jobLink || 'https://t.me/' + channel + '/' + idm[1],\n      pubDate: dt ? dt[1] : '',\n      description: lines.slice(1).join(' '),\n      forceRemote: !!allRemote,\n      requireRemote: true,\n      extId: idm[1]\n    });\n  }\n  return items;\n}\n\n\n// Письма LinkedIn Job Alerts: из текстовой версии берём название, компанию, город и ID вакансии\nfunction parseLinkedIn(text, date) {\n  const items = [];\n  const blocks = String(text || '').replace(/\\r/g, '').split(/\\n-{10,}\\n/);\n  for (const b of blocks) {\n    const idm = b.match(/linkedin\\.com\\/(?:comm\\/)?jobs\\/view\\/(\\d+)/);\n    if (!idm) continue;\n    const groups = b.split(/\\n\\s*\\n/).map(g => g.split('\\n').map(s => s.trim()).filter(Boolean)).filter(g => g.length);\n    const gi = groups.findIndex(g => g.some(l => /jobs\\/view\\//.test(l)));\n    let head = groups[gi].filter(l => !/https?:\\/\\//.test(l));\n    if (head.length < 3 && gi > 0) head = groups[gi - 1];\n    const h = head.slice(-3);\n    if (h.length < 2) continue;\n    items.push({\n      title: h[0],\n      company: h[1] || '',\n      link: 'https://www.linkedin.com/jobs/view/' + idm[1] + '/',\n      pubDate: date || '',\n      description: h[2] || '',\n      extId: idm[1]\n    });\n  }\n  return items;\n}\n\n\n// Вакансии напрямую из систем найма компаний (Lever, Greenhouse, Recruitee, Teamtailor)\nconst ATS_QA = /\\bqa\\b|quality|test|тестув|release manager|project manager|delivery manager/i;\nconst ATS_GEO = /ukrain|україн|украин|kyiv|kiev|lviv|kharkiv|odesa|odessa|dnipro|europe|emea|anywhere|remote|worldwide|global/i;\nfunction readAts() {\n  let res = [], cfg = [];\n  try { res = $('ATS запрос').all(); cfg = $('Компании ATS').all(); } catch (e) { return []; }\n  const list = [];\n  res.forEach((r, idx) => {\n    const c = (cfg[idx] || {}).json || {};\n    let d = r.json && r.json.data !== undefined ? r.json.data : r.json;\n    if (typeof d === 'string' && c.ats !== 'teamtailor' && c.ats !== 'workua') { try { d = JSON.parse(d); } catch (e) { return; } }\n    let jobs = [];\n    if (c.ats === 'lever' && Array.isArray(d)) {\n      jobs = d.map(x => ({\n        title: x.text, link: x.hostedUrl, isoDate: x.createdAt ? new Date(x.createdAt).toISOString() : '',\n        location: [x.categories && x.categories.location, x.workplaceType].filter(Boolean).join(' '),\n        description: [x.categories && x.categories.location, x.workplaceType, x.descriptionPlain].filter(Boolean).join(' ').slice(0, 1500),\n        forceRemote: x.workplaceType === 'remote', extId: x.id\n      }));\n    } else if ((c.ats === 'greenhouse' || c.ats === 'greenhouse_eu') && d && Array.isArray(d.jobs)) {\n      jobs = d.jobs.map(x => ({\n        title: x.title, link: x.absolute_url, isoDate: x.first_published || x.updated_at || '',\n        location: (x.location && x.location.name) || '', description: (x.location && x.location.name) || '', extId: String(x.id)\n      }));\n    } else if (c.ats === 'recruitee' && d && Array.isArray(d.offers)) {\n      jobs = d.offers.map(x => ({\n        title: x.title, link: x.careers_url, isoDate: x.published_at || x.created_at || '',\n        location: [x.location, x.remote ? 'Remote' : ''].join(' '), description: [x.location, x.remote ? 'Remote' : '', strip(x.description)].join(' ').slice(0, 1500),\n        forceRemote: !!x.remote, extId: String(x.id)\n      }));\n    } else if (c.ats === 'teamtailor' && typeof d === 'string') {\n      jobs = parseRss(d).map(x => ({ ...x, location: '', description: strip(x.description).slice(0, 1500) }));\n    } else if (c.ats === 'smartrecruiters' && d && Array.isArray(d.content)) {\n      jobs = d.content.map(x => ({\n        title: x.name, link: `https://jobs.smartrecruiters.com/${c.slug}/${x.id}`, isoDate: x.releasedDate || '',\n        location: x.location ? [x.location.city, x.location.country, x.location.remote ? 'Remote' : ''].join(' ') : '',\n        description: x.location ? [x.location.city, x.location.country, x.location.remote ? 'Remote' : ''].join(' ') : '',\n        forceRemote: !!(x.location && x.location.remote), extId: String(x.id)\n      }));\n    } else if (c.ats === 'breezy' && Array.isArray(d)) {\n      jobs = d.map(x => ({\n        title: x.name, link: x.url, isoDate: x.published_date || '',\n        location: [x.location && x.location.name, x.location && x.location.is_remote ? 'Remote' : ''].filter(Boolean).join(' '),\n        description: [x.location && x.location.name, x.location && x.location.is_remote ? 'Remote' : '', x.department].filter(Boolean).join(' '),\n        forceRemote: !!(x.location && x.location.is_remote), extId: String(x.id)\n      }));\n    } else if (c.ats === 'himalayas' && d && Array.isArray(d.jobs)) {\n      jobs = d.jobs.map(x => {\n        const loc = (x.locationRestrictions || []).join(', ');\n        const sal = x.minSalary || x.maxSalary ? `${x.currency || 'USD'} ${x.minSalary || ''}-${x.maxSalary || ''} per ${x.salaryPeriod || 'year'}` : '';\n        return {\n          title: x.title, company: x.companyName, link: /^https?:/.test(x.guid || '') ? x.guid : x.applicationLink,\n          isoDate: x.pubDate ? new Date(x.pubDate * 1000).toISOString() : '',\n          location: loc ? loc + ' remote' : 'Worldwide remote',\n          description: ['Remote', loc ? 'Allowed countries: ' + loc : 'Worldwide', sal, strip(x.excerpt || x.description)].filter(Boolean).join(' ').slice(0, 1500),\n          forceRemote: true, extId: String(x.guid || x.applicationLink || '')\n        };\n      });\n    } else if (c.ats === 'jobicy' && d && Array.isArray(d.jobs)) {\n      jobs = d.jobs.map(x => ({\n        title: x.jobTitle, company: x.companyName, link: x.url, isoDate: x.pubDate || '',\n        location: (x.jobGeo || '') + ' remote',\n        description: ['Remote', 'Geo: ' + (x.jobGeo || ''), strip(x.jobExcerpt || '')].join(' ').slice(0, 1500),\n        forceRemote: true, extId: String(x.id)\n      }));\n    } else if (c.ats === 'robota' && d && Array.isArray(d.documents)) {\n      jobs = d.documents.map(x => {\n        const badges = (x.badges || []).map(b => b && (b.name || b)).filter(v => typeof v === 'string');\n        const sal = x.salary ? x.salary + ' грн' : (x.salaryFrom || x.salaryTo ? [x.salaryFrom, x.salaryTo].filter(Boolean).join('-') + ' грн' : '');\n        return {\n          title: x.name, company: x.companyName || '',\n          link: x.notebookId ? `https://robota.ua/company${x.notebookId}/vacancy${x.id}` : `https://robota.ua/vacancy${x.id}`,\n          isoDate: x.date ? new Date(x.date + 'Z').toISOString() : '',\n          location: '', forceRemote: true,\n          description: ['Remote (robota.ua, віддалена робота)', x.cityName || '', sal, badges.join(', '), strip(x.shortDescription || '')].filter(Boolean).join(' ').slice(0, 1500),\n          extId: String(x.id)\n        };\n      });\n    } else if (c.ats === 'workua' && typeof d === 'string') {\n      const seenW = new Set();\n      for (const m of d.matchAll(/<a[^>]+href=\"\\/jobs\\/(\\d+)\\/\"[^>]*>([\\s\\S]*?)<\\/a>/g)) {\n        const t = strip(m[2]);\n        if (!t || t.length < 4 || seenW.has(m[1])) continue;\n        seenW.add(m[1]);\n        const after = d.slice(m.index, m.index + 1500);\n        const cm = after.match(/<span class=\"[^\"]*strong-600[^\"]*\"[^>]*>([^<]+)<\\/span>/);\n        jobs.push({ title: t, company: cm ? strip(cm[1]) : '', link: 'https://www.work.ua/jobs/' + m[1] + '/', isoDate: '',\n          location: '', forceRemote: true, description: 'Remote (Work.ua, дистанційно)', extId: m[1] });\n      }\n    }\n    for (const j of jobs) {\n      if (!j.title || !ATS_QA.test(j.title)) continue;\n      if (j.location && !ATS_GEO.test(j.location)) continue;\n      const agg = { himalayas: 'Himalayas', jobicy: 'Jobicy', robota: 'robota.ua', workua: 'Work.ua' }[c.ats];\n      list.push({ ...j, company: c.company || j.company || '', source: agg || 'ATS ' + c.company });\n    }\n  });\n  return list;\n}\n\n// Открытый поиск LinkedIn (страница для гостей): карточки вакансий в HTML\nfunction readLinkedInSearch() {\n  let res = [], cfg = [];\n  try { res = $('LinkedIn поиск').all(); cfg = $('Запросы LinkedIn').all(); } catch (e) { return []; }\n  const list = [];\n  const pick = (s, re) => { const m = s.match(re); return m ? strip(m[1]) : ''; };\n  res.forEach((r, idx) => {\n    const c = (cfg[idx] || {}).json || {};\n    const d = r.json && typeof r.json.data === 'string' ? r.json.data : '';\n    if (!d) return;\n    for (const chunk of d.split(/<li[\\s>]/).slice(1)) {\n      const idm = chunk.match(/jobPosting:(\\d{6,})/) || chunk.match(/jobs\\/view\\/[^\"?]*?-(\\d{6,})/) || chunk.match(/jobs\\/view\\/(\\d{6,})/);\n      if (!idm) continue;\n      const title = pick(chunk, /base-search-card__title[^>]*>([\\s\\S]*?)<\\/h3>/) || pick(chunk, /<span class=\"sr-only\">([\\s\\S]*?)<\\/span>/);\n      if (!title) continue;\n      // LinkedIn добивает выдачу посторонними вакансиями: берём только QA и PM-роли по названию\n      if (!/\\bqa\\b|quality|test|tester|release|project manager|delivery manager|program manager/i.test(title)) continue;\n      const company = pick(chunk, /base-search-card__subtitle[^>]*>([\\s\\S]*?)<\\/h4>/);\n      const location = pick(chunk, /job-search-card__location[^>]*>([\\s\\S]*?)<\\/span>/);\n      const dt = (chunk.match(/datetime=\"([^\"]+)\"/) || [])[1] || '';\n      list.push({\n        title, company, link: 'https://www.linkedin.com/jobs/view/' + idm[1] + '/',\n        isoDate: dt ? new Date(dt).toISOString() : '',\n        description: location,\n        forceRemote: false, // фильтр удалёнки LinkedIn ненадёжен: формат определит AI по странице вакансии pmSource: !!c.pm, extId: idm[1], source: 'LinkedIn'\n      });\n    }\n  });\n  return list;\n}\n\n\nfunction read(nodeName, source) {\n  let items = [];\n  try { items = $(nodeName).all(); } catch (e) { return []; }\n  let list = [];\n  for (const i of items) {\n    const j = i.json || {};\n    if (source === 'LinkedIn') {\n      list.push(...parseLinkedIn(j.textPlain || j.text || '', j.date));\n    } else if (Array.isArray(j.jobs)) {\n      list.push(...j.jobs.map(x => ({\n        title: x.title,\n        link: x.link,\n        pubDate: x.updated,\n        company: x.company || '',\n        description: [x.location, x.type, x.salary, x.snippet].filter(Boolean).join(' '),\n        requireRemote: true,\n        extId: x.id\n      })));\n    } else if (typeof j.data === 'string') list.push(...(TG_CHANNELS[source] ? parseTgChannel(j.data, TG_CHANNELS[source], TG_ALL_REMOTE[source]) : parseRss(j.data)));\n    else if (j.link) list.push(j);\n  }\n  return list.map(j => ({ ...j, source }));\n}\n\n// Источники по отдельности: так видно, какой из них перестал отдавать вакансии (предупреждение о тишине)\nconst pmMark = x => ({ ...x, pmSource: true });\nconst parts = {\n  'DOU': [...read('RSS DOU', 'DOU'), ...read('RSS DOU PM', 'DOU').map(pmMark)],\n  'Djinni': [...read('RSS Djinni', 'Djinni'), ...read('RSS Djinni PM', 'Djinni').map(pmMark)],\n  'Jooble': [...read('Jooble', 'Jooble'), ...read('Jooble PM', 'Jooble').map(pmMark)],\n  'InGameJob': read('Telegram InGameJob', 'InGameJob'),\n  'Remote QA Jobs': read('Telegram Remote QA Jobs', 'Remote QA Jobs'),\n  'Письма LinkedIn': read('Письма LinkedIn', 'LinkedIn'),\n  'LinkedIn поиск': readLinkedInSearch(),\n  'Сайты компаний': readAts()\n};\nconst raw = Object.values(parts).flat();\n\n// Память о уже отправленных вакансиях (хранится внутри n8n, таблица для этого не нужна)\nconst store = $getWorkflowStaticData('global');\nstore.sent = store.sent || {};\n// Когда каждый источник в последний раз отдал хоть одну вакансию (для предупреждения о тишине)\nstore.lastFetch = store.lastFetch || {};\nfor (const [src, list] of Object.entries(parts)) if (list.length) store.lastFetch[src] = Date.now();\nconst KEEP_DAYS = 30;\nfor (const [id, ts] of Object.entries(store.sent)) {\n  if (Date.now() - ts > KEEP_DAYS * 864e5) delete store.sent[id];\n}\nconst seen = new Set(Object.keys(store.sent));\n\nconst now = Date.now();\nconst foundAt = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 16);\nconst out = [];\n\nfor (const j of raw) {\n  const url = String(j.link).split('?')[0];\n  const idMatch = url.match(/(\\d{4,})/);\n  let job_id = j.source + ':' + (j.extId || (idMatch ? idMatch[1] : url));\n  if (job_id.length > 50) { // кнопки Telegram принимают не больше 64 байт\n    let h = 0; for (const ch of job_id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;\n    job_id = j.source.slice(0, 30) + ':' + h.toString(36);\n  }\n  if (seen.has(job_id)) continue;\n  seen.add(job_id);\n\n  const pub = Date.parse(j.isoDate || j.pubDate || '') || now;\n  if (now - pub > MAX_AGE_DAYS * 864e5) continue;\n\n  const title = strip(j.title);\n  let company = strip(j.company || '');\n  let baseTitle = title;\n  if (j.source === 'DOU') {\n    const k = title.lastIndexOf(' в ');\n    if (k > 0) {\n      company = title.slice(k + 3).split(',')[0].trim();\n      baseTitle = title.slice(0, k);\n    }\n  }\n  const desc = strip(j.content || j.contentSnippet || j.description || '');\n  const text = title + ' ' + desc;\n\n  if (EXCLUDE_LATIN.test(title) || EXCLUDE_CYR.test(title)) continue;\n  const track = PM_RE.test(title) && !QA_RE.test(title) ? 'pm' : 'qa';\n  if (j.pmSource && track !== 'pm') continue;          // из PM-лент берём только нужные роли\n  if (track === 'pm' && PM_EXCLUDE.test(title)) continue;\n  if (j.source === 'DOU' && !REMOTE.test(title)) continue; // у DOU формат работы указан в заголовке\n  const remote = j.forceRemote || REMOTE.test(text);\n  if (j.requireRemote && !remote) continue; // Jooble: только удалённые\n\n  // Одна и та же вакансия на разных сайтах: сверяем название + компанию\n  const norm = s => String(s).toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '');\n  const twinKey = company ? 'tc:' + norm(baseTitle) + '|' + norm(company) : '';\n  if (twinKey && seen.has(twinKey)) continue;\n  if (twinKey) seen.add(twinKey);\n\n  let salary = '';\n  let maxUsd = 0;\n  const usd = text.match(/\\$\\s?\\d[\\d\\s]{2,}(?:\\s?[–—-]\\s?\\$?\\s?\\d[\\d\\s]{2,})?/);\n  const uah = text.match(/\\d[\\d\\s\\u00a0\\u202f]{2,}(?:\\s?[–—-]\\s?\\d[\\d\\s\\u00a0\\u202f]{2,})?\\s?(?:грн|UAH|₴)/i);\n  if (usd) {\n    salary = usd[0].replace(/\\s+/g, ' ').trim();\n    maxUsd = Math.max(...salary.replace(/\\s/g, '').match(/\\d+/g).map(Number));\n  } else if (uah) {\n    salary = uah[0].replace(/[\\s\\u00a0\\u202f]+/g, ' ').trim();\n    maxUsd = Math.max(...salary.replace(/[\\s\\u00a0\\u202f]/g, '').match(/\\d+/g).map(Number)) / UAH_PER_USD;\n  }\n  if (salary && maxUsd < SALARY_FLOOR) continue;\n\n  const message = [\n    `🆕 <b>${esc(title)}</b>`,\n    company ? `🏢 ${esc(company)}` : null,\n    `💰 ${esc(salary || 'не указана')}`,\n    `🌍 ${remote ? 'Remote' : 'Формат не указан'}`,\n    `📌 ${j.source}`,\n    `🔗 ${esc(url)}`\n  ].filter(Boolean).join('\\n');\n\n  out.push({\n    pub,\n    job_id,\n    date_found: foundAt,\n    source: j.source,\n    track,\n    title,\n    company,\n    salary,\n    work_format: remote ? 'Remote' : 'Не указан',\n    url,\n    score: '',\n    ai_summary: '',\n    status: 'new',\n    decision_date: '',\n    notes: '',\n    snippet: desc.slice(0, 1500),\n    message,\n    twinKey\n  });\n}\n\nout.sort((a, b) => b.pub - a.pub);\n// Вакансии, которые AI не смог оценить (Gemini был перегружен): пробуем снова каждые ~10 минут другой моделью, не дольше суток.\n// Повторы идут первыми, чтобы ты откликался одним из первых.\nstore.retry = store.retry || {};\nconst due = [];\nfor (const [id, r] of Object.entries(store.retry)) {\n  if (!r || !r.v || now - (r.first || 0) > 26 * 3600e3) { delete store.retry[id]; continue; }\n  if (now - (r.last || 0) >= 8 * 60e3) { r.last = now; due.push({ ...r.v, model: 'gemini-flash-latest' }); }\n}\nconst batch = due.concat(out).slice(0, MAX_PER_RUN);\nfor (const v of batch) {\n  store.sent[v.job_id] = Date.now();\n  if (v.twinKey) store.sent[v.twinKey] = Date.now();\n}\nreturn batch.map(({ pub, twinKey, ...rest }) => ({ json: rest }));\n\n"
+      },
+      "name": "Новые вакансии",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        5552
+      ],
+      "id": "a7ca4959-eed2-43ee-97fb-3e1d78dad563"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "uk-UA,uk;q=0.9,en;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Страница вакансии",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -208,
+        5552
+      ],
+      "id": "bc51fda5-678c-4154-8305-8c4cc3f83b72",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ===== Вставь ключ Gemini между кавычками =====\nconst GEMINI_KEY = $env.GEMINI_API_KEY || ''; // ключ берётся из файла ~/.n8n-keys\n// ===== Ключ Groq (запасной AI, если Gemini перегружен): вставь между кавычками =====\nconst GROQ_KEY = $env.GROQ_API_KEY || ''; // ключ берётся из файла ~/.n8n-keys\n\n// ===== Твой профиль для оценки вакансий: замени пример своими данными =====\nconst TARGET = '$2000-2500 net per month'; // желаемая зарплата\nconst PROFILE = `Candidate profile (ground truth, do not assume more):\n- Manual QA Engineer, 4 years in QA. Lives in Ukraine and can work ONLY from Ukraine (cannot relocate). Remote only.\n- Experience: eCommerce (web and mobile), EdTech.\n- Strong: test design, functional, regression, smoke and exploratory testing, web and mobile testing, REST API testing in Postman, SQL (PostgreSQL), Chrome DevTools, Jira, Confluence, TestRail.\n- Achievements: 300+ defects reported, 400+ test cases written.\n- Limits: no test automation code, no people management, English Upper-Intermediate.\n- Wants: remote, ${TARGET}, domains eCommerce, fintech, EdTech, iGaming and adjacent. Middle level or higher.`;\n\n// Трек Project / Delivery / Release Manager (если не нужен, вакансии из PM-лент можно не подключать)\nconst PM_TRACK = `Track: PROJECT MANAGEMENT. The candidate considers Project Manager, Technical Project Manager, Delivery Manager or Release Manager roles.\n- Score as the realistic chance of getting THIS role based only on the profile above. Lower for roles that strictly require years as Project Manager, PMP, budget ownership or team management. Treat Product Manager or Product Owner roles as a poor fit.`;\nconst v = $('Новые вакансии').item.json;\nconst pageHtml = typeof $json.data === 'string' ? $json.data : '';\nconst clean = s => String(s || '')\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n  .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ')\n  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"').replace(/&#39;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>')\n  .replace(/\\s+/g, ' ').trim();\n\n// Многие сайты (Djinni, DOU, Work.ua) кладут вакансию в JSON-LD JobPosting: берём её в первую очередь\nlet ld = '';\nfor (const m of pageHtml.matchAll(/<script[^>]*application\\/ld\\+json[^>]*>([\\s\\S]*?)<\\/script>/gi)) {\n  try {\n    const arr = [].concat(JSON.parse(m[1].trim()));\n    const jp = arr.flatMap(x => x['@graph'] || [x]).find(x => /JobPosting/.test(String(x['@type'])));\n    if (jp) {\n      ld = [\n        'Company: ' + ((jp.hiringOrganization && jp.hiringOrganization.name) || ''),\n        'Location type: ' + (jp.jobLocationType || ''),\n        'Applicant location: ' + JSON.stringify(jp.applicantLocationRequirements || ''),\n        'Employment: ' + (jp.employmentType || ''),\n        'Salary: ' + JSON.stringify(jp.baseSalary || ''),\n        'Industry: ' + (jp.industry || ''),\n        'Description: ' + clean(jp.description)\n      ].join('\\n');\n      break;\n    }\n  } catch (e) {}\n}\nconst pageText = (ld ? ld + '\\n\\nPage text: ' : '') + clean(pageHtml).slice(0, ld ? 6000 : 12000);\n\nconst prompt = `You are a strict career assistant. Evaluate how well ONE vacancy fits the candidate. Analyze only the main vacancy on the page and ignore \"similar jobs\", menus and ads.\n\n${PROFILE}\n${v.track === 'pm' ? '\\n' + PM_TRACK + '\\n' : ''}\nVacancy title: ${v.title}\nSource: ${v.source}\nURL: ${v.url}\nShort snippet from the source: ${v.snippet || ''}\nVacancy page text (may be empty or partial):\n${pageText || '(page not available, use the title only)'}\n\nReturn JSON only with these fields:\n{\n \"score\": integer 0-100 (fit for this candidate, be realistic),\n \"verdict\": \"apply\" | \"maybe\" | \"skip\",\n \"company\": string or \"\",\n \"domain\": short domain in English, e.g. \"Fintech\", \"iGaming\", \"eCommerce\", \"EdTech\", \"Healthcare\", \"Banking\", \"Telecom\", \"SaaS\", or \"\",\n \"work_format\": \"remote\" | \"hybrid\" | \"office\" | \"unknown\",\n \"location\": string (allowed countries / remote rules) or \"\",\n \"ukraine_allowed\": \"yes\" | \"no\" | \"unknown\" (can a person who lives in Ukraine and can work only from Ukraine take this job? \"no\" if it requires living or working in another country, an EU/US work permit or residency, relocation, or an office outside Ukraine; \"yes\" if Ukraine is explicitly allowed or it is fully remote worldwide/EMEA including Ukraine),\n \"salary\": string as written in the vacancy or \"\",\n \"salary_vs_target\": \"above\" | \"within\" | \"below\" | \"unknown\" (compare the stated salary with the target ${TARGET}; if no salary is stated, estimate from the role level, company type and the Ukrainian QA market, and if you cannot estimate say \"unknown\"),\n \"salary_estimate_basis\": \"stated\" | \"estimated\",\n \"experience_required\": string like \"5+ years\" or \"\",\n \"english_required\": string like \"B2\" or \"not required\" or \"\",\n \"military_booking\": \"yes\" | \"no\" | \"unknown\" (does the company offer mobilisation reservation),\n \"russia_related\": true | false,\n \"description_ru\": ONE short sentence in Russian, max 20 words: what the job is about (product and main tasks),\n \"matches\": up to 2 strings in Russian, max 5 words each: the strongest points that fit,\n \"gaps\": up to 2 strings in Russian, max 5 words each: the biggest risks or missing requirements,\n \"summary_ru\": one short sentence in Russian, max 15 words: should he apply and why\n}`;\n\nreturn {\n  json: {\n    ...v,\n    apiKey: GEMINI_KEY,\n    groqKey: GROQ_KEY,\n    body: {\n      contents: [{ role: 'user', parts: [{ text: prompt }] }],\n      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }\n    }\n  }\n};\n"
+      },
+      "name": "Подготовить запрос AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        5552
+      ],
+      "id": "53c5596d-06fe-46ba-926b-65e914166f0c"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $json.model || 'gemini-flash-lite-latest' }}:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 9000
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "name": "AI оценка",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        5552
+      ],
+      "id": "08b3ab3c-40e2-4b8f-8850-f22b36c2913c",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Собираем карточки с оценкой AI и убираем повторы (та же вакансия, перевыложенная с новой ссылкой)\nconst esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst norm = s => String(s || '').toLowerCase().replace(/[^a-zа-яіїєґ0-9]/gi, '');\nconst MIN_SCORE = 50; // порог совпадения для отправки в Telegram\n// Компании мечты: их вакансии приходят с ⭐ даже при оценке ниже порога (фильтры удалёнка, Украина, junior остаются)\nconst DREAM = ['Grammarly', 'MacPaw', 'Readdle', 'monobank']; // ⭐ компании мечты: впиши свои (часть названия, регистр не важен)\nconst store = $getWorkflowStaticData('global');\nstore.sent = store.sent || {};\n\nconst out = [];\nconst items = $input.all();\nfor (let i = 0; i < items.length; i++) {\n  const v = $('Подготовить запрос AI').itemMatching(i).json;\n  const r = items[i].json || {};\n  let ai = null;\n  try {\n    const t = r.candidates[0].content.parts[0].text;\n    ai = JSON.parse(t.replace(/^```json|```$/g, '').trim());\n  } catch (e) { ai = null; }\n\n  // AI не ответил (обычно Gemini перегружен, ошибка 503): карточку не шлём, вакансия уйдёт на повторную оценку.\n  // Если оценить не удаётся сутки, отправляем карточку без оценки, чтобы вакансия не потерялась.\n  store.retry = store.retry || {};\n  if (!ai) {\n    const rec = store.retry[v.job_id] || { first: Date.now(), last: Date.now() };\n    rec.v = { ...v, apiKey: undefined, groqKey: undefined, body: undefined };\n    if (Date.now() - rec.first < 24 * 3600e3) { store.retry[v.job_id] = rec; continue; }\n    delete store.retry[v.job_id];\n  } else {\n    delete store.retry[v.job_id];\n  }\n\n  const company = v.company || (ai && ai.company) || '';\n\n  // Повтор: то же название и та же компания уже отправлялись за последние 30 дней\n  if (company) {\n    const key = 'tw:' + norm(v.title) + '|' + norm(company);\n    if (store.sent[key]) continue;\n    store.sent[key] = Date.now();\n  }\n  const dreamHay = norm(company + ' ' + (ai && ai.company || '') + ' ' + v.source);\n  const dream = DREAM.some(d => dreamHay.includes(norm(d)));\n  // Формат не указан, но в тексте офис или город без слова об удалёнке: считаем офисом\n  if (ai && !['remote', 'hybrid', 'office'].includes(ai.work_format)) {\n    const hay = [ai.description_ru, ai.summary_ru, ai.comment, ...(ai.matches || []), ...(ai.gaps || []), v.title, v.description].join(' ');\n    const REMOTE_RE = /удал[её]н|удаленн|дистанц|remote|віддален|hybrid|гибрид|гібрид|work from home/i;\n    const OFFICE_RE = /офис|офіс|office|on-?site|киев|київ|kyiv|kiev|львов|львів|lviv|харьк|харків|kharkiv|днепр|дніпр|dnipro|одесс|одес|odesa|odessa/i;\n    if (OFFICE_RE.test(hay) && !REMOTE_RE.test(hay)) ai.work_format = 'office';\n  }\n  // Только удалёнка: офис и гибрид не показываем никогда, в том числе у компаний мечты\n  if (ai && (ai.work_format === 'office' || ai.work_format === 'hybrid')) continue;\n  // Работать можно только из Украины: вакансии, где Украина не подходит, не показываем\n  if (ai && ai.ukraine_allowed === 'no') continue;\n  // В Telegram только вакансии с оценкой AI от MIN_SCORE (без оценки AI отправляем, чтобы не потерять)\n  if (!dream && ai && (Number(ai.score) || 0) < MIN_SCORE) continue;\n\n  // ----- Карточка: сначала решение (оценка), потом роль, деньги, требования. Пустые поля не показываем.\n  const fmtMap = { remote: 'Remote', hybrid: 'Гибрид', office: 'Офис' };\n  const format = (ai && fmtMap[ai.work_format]) || (v.work_format === 'Remote' ? 'Remote' : '');\n  const vsMap = { above: 'выше цели', within: 'в рамках цели', below: 'ниже цели' };\n  const vs = ai && vsMap[ai.salary_vs_target];\n  const stated = v.salary || (ai && ai.salary) || '';\n  const money = stated ? stated + (vs ? ' · ' + vs : '') : (vs ? '≈ ' + vs + ' (оценка AI)' : '');\n  let title = String(v.title || '');\n  const k = title.lastIndexOf(' в ');\n  if (v.source === 'DOU' && k > 0) title = title.slice(0, k); // у DOU компания и формат уже в заголовке\n  const short = (x, n) => { const t = String(x || '').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };\n\n  const lines = [];\n  const srcRaw = String(v.source || '').replace(/ PM$/, '').trim();\n  const src = /^ATS /.test(srcRaw) ? 'сайт компании' : srcRaw;\n  const srcTag = src ? ' · 🔎 ' + esc(src) : '';\n  if (ai) {\n    const sc = Number(ai.score) || 0;\n    const icon = sc >= 75 ? '🟢' : sc >= 50 ? '🟡' : '🔴';\n    const verdict = { apply: 'откликаться', maybe: 'подумать', skip: 'пропустить' }[ai.verdict] || ai.verdict || '';\n    lines.push(`${dream ? '⭐ ' : ''}${icon} <b>${sc}</b>${verdict ? ' · ' + esc(verdict) : ''}${dream ? ' · <b>компания мечты</b>' : ''}${r.fromGroq ? ' · запасной AI' : ''}${srcTag}`);\n  } else {\n    lines.push(`${dream ? '⭐ ' : ''}⚪ без оценки AI${dream ? ' · <b>компания мечты</b>' : ''}${srcTag}`);\n  }\n  lines.push(`<a href=\"${esc(v.url)}\"><b>${esc(title)}</b></a>${company ? ' · ' + esc(company) : ''}`);\n  const moneyLine = [money ? '💰 ' + esc(money) : '', format ? (format === 'Офис' ? '🏢 офис' : '🌍 ' + esc(format)) : ''].filter(Boolean).join(' · ');\n  if (moneyLine) lines.push(moneyLine);\n  const eng = ai && ai.english_required && !/not required|не требуется/i.test(ai.english_required) ? 'English ' + ai.english_required : '';\n  const tags = [ai && ai.experience_required, eng, v.track === 'pm' ? '🧭 PM' : '', ai && ai.domain, ai && ai.military_booking === 'yes' ? '🛡 бронь' : '']\n    .filter(Boolean).map(esc).join(' · ');\n  if (tags) lines.push('📋 ' + tags);\n  if (ai) {\n    if (ai.description_ru) lines.push('📝 ' + esc(short(ai.description_ru, 160)));\n    if (ai.russia_related) lines.push('⛔ Похоже на связь с российским рынком');\n    const m = (ai.matches || []).slice(0, 2).map(x => short(x, 50)).filter(Boolean);\n    const g = (ai.gaps || []).slice(0, 2).map(x => short(x, 50)).filter(Boolean);\n    if (m.length) lines.push('✔️ ' + esc(m.join(', ')));\n    if (g.length) lines.push('⚠️ ' + esc(g.join(', ')));\n    if (ai.summary_ru) lines.push('💬 ' + esc(short(ai.summary_ru, 140)));\n  } else {\n    lines.push('📊 Gemini и запасной AI не отвечали сутки. Проверь вакансию сам.');\n  }\n\n  out.push({ json: { ...v, apiKey: undefined, groqKey: undefined, body: undefined, company, work_format: format || 'Не указан', score: ai ? ai.score : '', ai_summary: ai ? ai.summary_ru : '', message: lines.join('\\n') } });\n}\nreturn out;\n"
+      },
+      "name": "Собрать карточку",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1232,
+        5504
+      ],
+      "id": "c786a6fb-776b-4149-bd02-3828d8ce44eb"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.message }}",
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✅ Откликнулся",
+                    "additionalFields": {
+                      "callback_data": "={{ 'a|' + $json.job_id }}"
+                    }
+                  },
+                  {
+                    "text": "❌ Не подходит",
+                    "additionalFields": {
+                      "callback_data": "={{ 's|' + $json.job_id }}"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "✍️ Письмо",
+                    "additionalFields": {
+                      "callback_data": "={{ 'l|' + $json.job_id }}"
+                    }
+                  },
+                  {
+                    "text": "📄 Резюме",
+                    "additionalFields": {
+                      "callback_data": "={{ 'r|' + $json.job_id }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Карточка в Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1440,
+        5504
+      ],
+      "id": "dd49877c-c087-4dad-9d09-d3205c7df844",
+      "webhookId": "11af7630-93b1-43f4-bc27-5a48b267f425",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\", [\"OR\", [\"FROM\", \"jobalerts-noreply@linkedin.com\"], [\"FROM\", \"jobs-noreply@linkedin.com\"]]]",
+          "forceReconnect": 30
+        }
+      },
+      "name": "Письма LinkedIn",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        6016
+      ],
+      "id": "2bdc9d1c-9b7c-4fc1-a077-67576dde394f",
+      "credentials": {
+        "imap": {
+          "name": "Gmail IMAP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 3
+            }
+          ]
+        }
+      },
+      "name": "Каждые 3 часа",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        6256
+      ],
+      "id": "28fdcc85-5f3b-4343-b1de-96a56545aafe"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Источники с открытым API: системы найма компаний (ATS) и агрегаторы удалённых вакансий.\n// Чтобы добавить компанию: скопируй строку и поменяй ats, slug и company.\n// ats: lever | greenhouse | greenhouse_eu | recruitee | teamtailor | smartrecruiters | breezy | himalayas | jobicy\n// slug берётся из адреса страницы вакансий: jobs.lever.co/<slug>, job-boards.greenhouse.io/<slug>,\n// job-boards.eu.greenhouse.io/<slug>, <slug>.recruitee.com, <slug>.teamtailor.com, <slug>.breezy.hr\n// Work.ua и robota.ua не подключаем: оба закрыты проверкой Cloudflare для автоматических запросов (403)\nconst COMPANIES = [\n  { ats: 'lever', slug: 'vacancies', company: 'United Tech' },\n  { ats: 'lever', slug: 'kyivstar', company: 'Kyivstar.Tech' },\n  { ats: 'lever', slug: 'nemesiscorporation', company: 'Nemesis' },\n  { ats: 'lever', slug: 'simulmedia', company: 'Simulmedia' },\n  { ats: 'lever', slug: 'padsplit', company: 'PadSplit' },\n  { ats: 'greenhouse', slug: 'robotsandpencils', company: 'Robots & Pencils' },\n  { ats: 'greenhouse', slug: 'bringg', company: 'Bringg' },\n  { ats: 'greenhouse', slug: 'tatari', company: 'Tatari' },\n  { ats: 'greenhouse', slug: 'pandadoc', company: 'PandaDoc' },\n  { ats: 'greenhouse_eu', slug: 'gr8tech', company: 'GR8 Tech' },\n  { ats: 'greenhouse_eu', slug: 'wgroup', company: 'WhiteBIT' },\n  { ats: 'greenhouse_eu', slug: 'boosta', company: 'Boosta' },\n  { ats: 'greenhouse_eu', slug: 'eduki', company: 'eduki' },\n  { ats: 'recruitee', slug: 'precoroinc', company: 'Precoro' },\n  { ats: 'recruitee', slug: 'wesoftyou2', company: 'WeSoftYou' },\n  { ats: 'teamtailor', slug: 'everymatrix', company: 'EveryMatrix' },\n  { ats: 'greenhouse_eu', slug: 'delasport', company: 'Delasport' },\n  { ats: 'greenhouse_eu', slug: 'sevenpro', company: 'SevenPro' },\n  { ats: 'smartrecruiters', slug: 'Miratech', company: 'Miratech' },\n  // Компании мечты, у которых вакансии есть не только на DOU и Djinni\n  { ats: 'teamtailor', slug: 'solidgate', company: 'Solidgate' },\n  { ats: 'greenhouse', slug: 'grammarly', company: 'Grammarly' },\n  { ats: 'greenhouse_eu', slug: 'evoplaygames', company: 'Evoplay' },\n  { ats: 'greenhouse_eu', slug: 'readdle', company: 'Readdle' },\n  { ats: 'breezy', slug: 'gen-tech', company: 'Genesis' },\n  { ats: 'breezy', slug: 'betterme', company: 'BetterMe' },\n  // Агрегаторы: компанию берём из самой вакансии\n  { ats: 'himalayas', slug: 'QA', company: '' },\n  { ats: 'himalayas', slug: 'Quality Assurance', company: '' },\n  { ats: 'himalayas', slug: 'Release Manager', company: '' },\n  { ats: 'himalayas', slug: 'Technical Project Manager', company: '' },\n  { ats: 'himalayas', slug: 'Delivery Manager', company: '' },\n  { ats: 'jobicy', slug: 'qa', company: '' }\n];\n\nconst URLS = {\n  lever: s => `https://api.lever.co/v0/postings/${s}?mode=json`,\n  greenhouse: s => `https://boards-api.greenhouse.io/v1/boards/${s}/jobs`,\n  greenhouse_eu: s => `https://boards-api.eu.greenhouse.io/v1/boards/${s}/jobs`,\n  recruitee: s => `https://${s}.recruitee.com/api/offers/`,\n  teamtailor: s => `https://${s}.teamtailor.com/jobs.rss`,\n  smartrecruiters: s => `https://api.smartrecruiters.com/v1/companies/${s}/postings`,\n  breezy: s => `https://${s}.breezy.hr/json`,\n  himalayas: s => `https://himalayas.app/jobs/api/search?q=${encodeURIComponent(s)}&country=Ukraine&sort=recent`,\n  jobicy: s => `https://jobicy.com/api/v2/remote-jobs?count=50&tag=${encodeURIComponent(s)}`\n};\n\nreturn COMPANIES.map(c => ({ json: { ...c, url: URLS[c.ats](c.slug) } }));\n"
+      },
+      "name": "Компании ATS",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1296,
+        6256
+      ],
+      "id": "bf625413-c776-486b-9586-8e2bd5c81de8"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json, application/rss+xml, */*;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "ATS запрос",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        6256
+      ],
+      "id": "6adddc89-2332-436b-a25b-2038260ebecf",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://jobs.dou.ua/vacancies/feeds/?category=Project%20Manager",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "application/rss+xml, application/xml;q=0.9, */*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "uk-UA,uk;q=0.9,en;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "name": "RSS DOU PM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -416,
+        5344
+      ],
+      "id": "40ce589e-47f9-41b0-85bd-6a7820ebad74",
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://djinni.co/jobs/rss/?primary_keyword=Project%20Manager",
+        "options": {}
+      },
+      "name": "RSS Djinni PM",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        5344
+      ],
+      "executeOnce": true,
+      "id": "8474b4c6-0ebb-416e-b799-f3bf1f124613",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://ua.jooble.org/api/{{ $env.JOOBLE_API_KEY }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"keywords\": \"project manager\", \"location\": \"\", \"ResultOnPage\": 50}",
+        "options": {}
+      },
+      "name": "Jooble PM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -864,
+        5776
+      ],
+      "id": "9a5949ee-c568-48c1-aa12-fdc994001d1b",
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "name": "Каждые 10 минут (повторы)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        5360
+      ],
+      "id": "50583edd-80a6-4ce2-90d2-071a822f0d51"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "d9064f84-655a-4cd1-85c4-c4d75d2620cc",
+              "leftValue": "={{ !!($json.candidates && $json.candidates.length) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ae4bbfc3-4980-4661-b626-d07414fd745a",
+      "name": "Gemini ответил?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        5552
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Подготовить запрос AI').item.json.groqKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: $('Подготовить запрос AI').item.json.body.contents[0].parts[0].text }], response_format: { type: 'json_object' }, temperature: 0.2 }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 20000
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "76e1254b-df25-48ff-9fe0-486091c8a643",
+      "name": "Запасной AI (Groq)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        5648
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ответ Groq приводим к формату Gemini, чтобы дальше всё работало как обычно\nreturn $input.all().map((it, i) => {\n  const j = it.json || {};\n  let text = '';\n  try { text = j.choices[0].message.content || ''; } catch (e) {}\n  return {\n    json: text ? { candidates: [{ content: { parts: [{ text }] } }], fromGroq: true } : { error: j.error || 'Groq не ответил' },\n    pairedItem: { item: i },\n  };\n});"
+      },
+      "id": "49ad33ef-fe61-4cba-a055-f4ca76326da5",
+      "name": "Ответ Groq как Gemini",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        992,
+        5648
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "name": "Каждые 2 часа (LinkedIn)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        6448
+      ],
+      "id": "be9b8058-571f-413a-8c21-0d49b1146848"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Открытый поиск LinkedIn без входа в аккаунт: удалёнка (f_WT=2), Украина (geoId 102264497), за последние 24 часа.\n// Одна страница = до 10 вакансий. Чтобы добавить запрос: скопируй строку и поменяй q. pm: true для PM-трека.\nconst Q = [\n  { q: 'Manual QA', pages: 1 },\n  { q: 'QA Engineer', pages: 2 },\n  { q: 'Quality Assurance', pages: 1 },\n  { q: 'Mobile QA', pages: 1 },\n  { q: 'Release Manager', pages: 1, pm: true },\n  { q: 'Technical Project Manager', pages: 1, pm: true },\n  { q: 'Delivery Manager', pages: 1, pm: true }\n];\nconst out = [];\nfor (const x of Q) for (let p = 0; p < x.pages; p++) {\n  out.push({ json: {\n    query: x.q, pm: !!x.pm,\n    url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=' + encodeURIComponent(x.q) +\n      '&geoId=102264497&f_WT=2&f_TPR=r86400&sortBy=DD&start=' + (p * 10)\n  } });\n}\nreturn out;"
+      },
+      "name": "Запросы LinkedIn",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1312,
+        6448
+      ],
+      "id": "9d0de11d-3e60-493c-b7af-f4e329a162fd"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-US,en;q=0.9"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 6000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "LinkedIn поиск",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1088,
+        6448
+      ],
+      "id": "1df0c487-1dd8-4e13-87c4-bd419cdfbe3c",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "7 10 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Раз в день (тишина)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        6640
+      ],
+      "id": "c1d2e3f4-3333-4a7e-9c10-000000000301"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Предупреждение о тишине (идея из JobRadar): если источник давно не отдаёт ни одной вакансии,\n// скорее всего он сломался (сменился формат, слетел доступ, письма не доходят). Пишем в Telegram раз в сутки.\nconst LIMIT_H = { 'DOU': 24, 'Djinni': 24, 'InGameJob': 48, 'Remote QA Jobs': 48, 'Jooble': 48,\n  'Письма LinkedIn': 48, 'LinkedIn поиск': 24, 'Сайты компаний': 24 };\nconst HINT = {\n  'Письма LinkedIn': 'Проверь, что алерты LinkedIn приходят в подключённый ящик и что ты не открываешь их раньше бота',\n  'LinkedIn поиск': 'LinkedIn мог начать блокировать запросы (ошибка 429)',\n  'Jooble': 'Проверь ключ Jooble'\n};\nconst store = $getWorkflowStaticData('global');\nstore.lastFetch = store.lastFetch || {};\nstore.silenceNotified = store.silenceNotified || {};\nconst now = Date.now();\nconst today = new Date().toISOString().slice(0, 10);\nconst bad = [];\nfor (const [src, h] of Object.entries(LIMIT_H)) {\n  if (!store.lastFetch[src]) { store.lastFetch[src] = now; continue; } // первый запуск: начинаем отсчёт\n  const hours = Math.floor((now - store.lastFetch[src]) / 3600e3);\n  if (hours < h) { delete store.silenceNotified[src]; continue; }\n  if (store.silenceNotified[src] === today) continue;\n  store.silenceNotified[src] = today;\n  bad.push('• <b>' + src + '</b>: ' + hours + ' ч без вакансий' + (HINT[src] ? '. ' + HINT[src] : ''));\n}\nif (!bad.length) return [];\nreturn [{ json: { message: '🔕 <b>Тишина в источниках</b>\\n' + bad.join('\\n') +\n  '\\n\\nПодробности: http://localhost:5678/workflow/Gei8WNSD1dOikdSK/executions' } }];"
+      },
+      "name": "Проверка тишины",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1296,
+        6640
+      ],
+      "id": "c1d2e3f4-3333-4a7e-9c10-000000000302"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Тишина в Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1072,
+        6640
+      ],
+      "id": "c1d2e3f4-3333-4a7e-9c10-000000000303",
+      "webhookId": "c1d2e3f4-3333-4a7e-9c10-000000000304",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Каждые 30 минут": {
+      "main": [
+        [
+          {
+            "node": "RSS DOU",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS DOU": {
+      "main": [
+        [
+          {
+            "node": "RSS Djinni",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram InGameJob": {
+      "main": [
+        [
+          {
+            "node": "Telegram Remote QA Jobs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Remote QA Jobs": {
+      "main": [
+        [
+          {
+            "node": "RSS DOU PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Djinni": {
+      "main": [
+        [
+          {
+            "node": "Telegram InGameJob",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Раз в сутки": {
+      "main": [
+        [
+          {
+            "node": "Jooble",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jooble": {
+      "main": [
+        [
+          {
+            "node": "Jooble PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Новые вакансии": {
+      "main": [
+        [
+          {
+            "node": "Страница вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Страница вакансии": {
+      "main": [
+        [
+          {
+            "node": "Подготовить запрос AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовить запрос AI": {
+      "main": [
+        [
+          {
+            "node": "AI оценка",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI оценка": {
+      "main": [
+        [
+          {
+            "node": "Gemini ответил?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Собрать карточку": {
+      "main": [
+        [
+          {
+            "node": "Карточка в Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Письма LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Новые вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Каждые 3 часа": {
+      "main": [
+        [
+          {
+            "node": "Компании ATS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Компании ATS": {
+      "main": [
+        [
+          {
+            "node": "ATS запрос",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ATS запрос": {
+      "main": [
+        [
+          {
+            "node": "Новые вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS DOU PM": {
+      "main": [
+        [
+          {
+            "node": "RSS Djinni PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Djinni PM": {
+      "main": [
+        [
+          {
+            "node": "Новые вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Jooble PM": {
+      "main": [
+        [
+          {
+            "node": "Новые вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Каждые 10 минут (повторы)": {
+      "main": [
+        [
+          {
+            "node": "Новые вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini ответил?": {
+      "main": [
+        [
+          {
+            "node": "Собрать карточку",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Запасной AI (Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запасной AI (Groq)": {
+      "main": [
+        [
+          {
+            "node": "Ответ Groq как Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ответ Groq как Gemini": {
+      "main": [
+        [
+          {
+            "node": "Собрать карточку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Каждые 2 часа (LinkedIn)": {
+      "main": [
+        [
+          {
+            "node": "Запросы LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запросы LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn поиск",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn поиск": {
+      "main": [
+        [
+          {
+            "node": "Новые вакансии",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Раз в день (тишина)": {
+      "main": [
+        [
+          {
+            "node": "Проверка тишины",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Проверка тишины": {
+      "main": [
+        [
+          {
+            "node": "Тишина в Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "name": "Job Hunter"
+}
