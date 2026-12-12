@@ -36,5 +36,7 @@ else if (cmd === 'dotenv') {
   console.log(`OK: ${market.label}, language ${cfg.language}, roles: ${raw.roles === undefined || raw.roles === 'all' ? 'all ' + roles.length : roles.map(r => r.id).join(', ')}`);
   console.log(`Remote only: ${cfg.workFormat === 'remote' ? 'yes' : 'no'}, min level ${cfg.minLevel}, min score ${cfg.minScore}, salary floor $${cfg.salary.floorUsd}`);
   if (!cfg.candidate.profile) console.log('Warning: candidate.profile is empty, AI scores will be generic');
+  // Keys are loaded by the start script before this check runs, so missing ones can be named here
+  for (const k of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'GEMINI_API_KEY']) if (!process.env[k]) console.log(`Warning: ${k} is not set in ~/.n8n-keys, cards cannot be sent or scored`);
   if (Buffer.byteLength(min) > 100000) console.log('Warning: config is over 100 KB, keep CV texts short');
 }
