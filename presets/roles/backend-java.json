@@ -1,0 +1,15 @@
+{
+  "id": "backend-java",
+  "label": "Java / Kotlin Developer",
+  "include": "\\bjava\\b(?!script)|kotlin(?!.*android)|spring",
+  "exclude": "",
+  "dou": [
+    "Java"
+  ],
+  "djinni": [
+    "Java"
+  ],
+  "djinniVerified": [],
+  "linkedin": "java developer",
+  "skills": "Java or Kotlin, Spring, SQL, microservices, Kafka"
+}

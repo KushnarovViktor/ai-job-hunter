@@ -1,0 +1,15 @@
+{
+  "id": "security",
+  "label": "Security Engineer",
+  "include": "security|pentest|penetration|soc analyst|appsec|devsecops|кібербезпек",
+  "exclude": "",
+  "dou": [
+    "Security"
+  ],
+  "djinni": [
+    "Security"
+  ],
+  "djinniVerified": [],
+  "linkedin": "security engineer",
+  "skills": "application security, pentesting, SIEM/SOC, cloud security, compliance"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "fullstack",
+  "label": "Full-stack Developer",
+  "include": "full.?stack",
+  "exclude": "",
+  "dou": [
+    "Front End",
+    "Node.js"
+  ],
+  "djinni": [
+    "Fullstack"
+  ],
+  "djinniVerified": [],
+  "linkedin": "full stack developer",
+  "skills": "front end and back end, JavaScript/TypeScript, React, Node.js or another back end, SQL"
+}

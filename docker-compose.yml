@@ -1,5 +1,7 @@
 # Optional: run n8n in Docker on any computer or server (works 24/7, also on Windows).
-# 1) cp .env.example .env and fill in your keys  2) docker compose up -d  3) open http://localhost:5678
+# 1) cp .env.example .env and fill in your keys
+# 2) node scripts/config.js dotenv config/my-config.json   (adds AJH_CONFIG to .env)
+# 3) docker compose up -d  4) open http://localhost:5678
 services:
   n8n:
     image: n8nio/n8n:latest

@@ -1,0 +1,17 @@
+{
+  "id": "product-manager",
+  "label": "Product Manager",
+  "include": "product manager|product owner|\\bpo\\b|продакт",
+  "exclude": "",
+  "dou": [
+    "Product Manager"
+  ],
+  "djinni": [
+    "Product Manager"
+  ],
+  "djinniVerified": [
+    "Product Manager"
+  ],
+  "linkedin": "product manager",
+  "skills": "discovery, roadmap, metrics, prioritization, user research, A/B tests"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "android",
+  "label": "Android Developer",
+  "include": "android",
+  "exclude": "tester|qa\\b",
+  "dou": [
+    "Android"
+  ],
+  "djinni": [
+    "Android"
+  ],
+  "djinniVerified": [],
+  "linkedin": "android developer",
+  "skills": "Kotlin, Jetpack Compose, coroutines, REST, Google Play release"
+}

@@ -1,0 +1,860 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "name": "Каждую минуту",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -880,
+        160
+      ],
+      "id": "4cec480a-a89f-4b30-b2b0-48c63aa85219"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Твой профиль: замени пример своими данными (только правда, AI не добавит ничего сверх этого) =====\nconst CANDIDATE = {\n  name: 'Alex Example',\n  fileName: 'Alex_Example',                 // начало имени PDF: Alex_Example_QA_Engineer_CV.pdf\n  location: 'Kyiv, Ukraine · Remote',\n  email: 'alex.example@gmail.com',\n  linkedin: 'https://www.linkedin.com/in/alex-example/',\n  telegram: 'alex_example',                 // ник без @\n  phone: '+380 00 000 0000',\n  availability: 'remote from Ukraine, can start 2 weeks after an offer',\n  // Факты о тебе для AI. Всё, чего здесь нет, AI считает отсутствующим\n  profile: `Candidate: Alex Example, Kyiv, Ukraine, remote only.\nGround truth, never claim anything beyond it:\n- Manual QA Engineer, 4 years in QA. Current: QA Engineer at an eCommerce company (2023 to present). Earlier: QA Engineer at an EdTech startup (2021 to 2023).\n- Web and mobile testing (iOS, Android), functional, regression, smoke, exploratory testing; test documentation from scratch.\n- REST API testing in Postman, SQL (PostgreSQL), Chrome DevTools, Jira, Confluence, TestRail.\n- Reported 300+ defects; wrote 400+ test cases.\n- English: Upper-Intermediate. No test automation code. No people management.`,\n  // Правило NDA (если нет, оставь пустую строку) и слова, которые нельзя выпускать в резюме\n  ndaRule: '',\n  ndaWords: [],\n  // Факты и цифры, которые можно использовать в письме (должны совпадать с резюме)\n  letterFacts: '4 years in QA, 300+ defects reported, 400+ test cases written, web and mobile testing, API testing in Postman, SQL',\n  // Должности, которые AI может поставить в заголовок резюме\n  headlineRoles: 'QA Engineer, Manual QA Engineer',\n  // Базовые резюме: qa обязательно, pm по желанию (для трека Project/Delivery/Release Manager)\n  base: {\n    qa: {\n      headline: 'Manual QA Engineer · Web & Mobile',\n      summary: [\n        'Manual QA Engineer with 4 years of experience testing web and mobile products in eCommerce and EdTech. Reported 300+ defects and wrote 400+ test cases from scratch. Hands-on with REST API testing in Postman and SQL.',\n        'Works closely with developers and product managers across the SDLC. English: Upper-Intermediate.'\n      ],\n      jobs: [\n        { title: 'QA Engineer', company: 'Example Shop', domain: 'eCommerce', dates: 'Jan 2023 to Present · Remote', bullets: [\n          'Tested web and mobile applications: functional, regression, smoke and exploratory testing.',\n          'Wrote and maintained 400+ test cases and checklists.',\n          'Validated data with SQL and tested REST APIs in Postman.'\n        ] },\n        { title: 'QA Engineer', company: 'Example Learning', domain: 'EdTech', dates: 'Mar 2021 to Dec 2022 · Remote', bullets: [\n          'Tested an LMS platform and reported defects with clear reproduction steps.'\n        ] }\n      ],\n      skills: [\n        ['Testing', 'functional, regression, smoke, exploratory, mobile, cross-browser testing; SDLC, Agile.'],\n        ['Tools', 'Postman, SQL (PostgreSQL), Chrome DevTools, Jira, Confluence, TestRail.']\n      ]\n    },\n    pm: null\n  },\n  education: 'Example University, Computer Science, 2016 to 2020',\n  languages: 'Ukrainian: Native · English: Upper-Intermediate'\n};\n\n// Ключи берутся из файла ~/.n8n-keys (вводить их здесь не нужно)\nreturn [{ json: {\n  geminiKey: $env.GEMINI_API_KEY || '',\n  token: $env.TELEGRAM_BOT_TOKEN || '',\n  groqKey: $env.GROQ_API_KEY || '',\n  candidate: CANDIDATE\n} }];"
+      },
+      "name": "Настройки",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -656,
+        160
+      ],
+      "id": "102ffa3f-a768-4526-809f-70040be7f311"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $('Настройки').first().json.token }}/getUpdates?timeout=0&allowed_updates=%5B%22callback_query%22%5D",
+        "options": {}
+      },
+      "name": "Получить нажатия",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -448,
+        160
+      ],
+      "id": "b1e16bba-e8a8-4a3a-9d2e-04c01546f9db"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Разбираем нажатия кнопок под карточками (понимает и новый, и старый формат карточки)\nconst res = $input.first().json || {};\nconst updates = res.result || [];\nif (!updates.length) return [];\n\nconst next_offset = Math.max(...updates.map(u => u.update_id)) + 1;\nconst nowStr = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Kyiv' }).slice(0, 16);\nconst out = [];\nconst done = new Set(); // одна карточка обрабатывается один раз, даже если кнопку нажали несколько раз\n\nconst escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n// Текст карточки обратно в HTML, чтобы после отметки ссылка и жирный шрифт не пропали\nfunction toHtml(text, entities) {\n  const opens = {}, closes = {};\n  for (const e of (entities || [])) {\n    let o = '', c = '';\n    if (e.type === 'bold') { o = '<b>'; c = '</b>'; }\n    else if (e.type === 'italic') { o = '<i>'; c = '</i>'; }\n    else if (e.type === 'text_link') { o = `<a href=\"${escH(e.url)}\">`; c = '</a>'; }\n    else continue;\n    (opens[e.offset] = opens[e.offset] || []).push({ o, len: e.length });\n    (closes[e.offset + e.length] = closes[e.offset + e.length] || []).unshift({ c, len: e.length });\n  }\n  let html = '';\n  for (let i = 0; i <= text.length; i++) {\n    if (closes[i]) html += closes[i].sort((a, b) => a.len - b.len).map(x => x.c).join('');\n    if (opens[i]) html += opens[i].sort((a, b) => b.len - a.len).map(x => x.o).join('');\n    if (i < text.length) html += escH(text[i]);\n  }\n  return html;\n}\nconst sourceOf = url => {\n  const h = (String(url).match(/^https?:\\/\\/([^/]+)/) || [])[1] || '';\n  const map = [['dou.ua', 'DOU'], ['djinni', 'Djinni'], ['linkedin', 'LinkedIn'], ['jooble', 'Jooble'], ['t.me', 'Telegram'],\n    ['lever.co', 'Lever'], ['greenhouse', 'Greenhouse'], ['recruitee', 'Recruitee'], ['teamtailor', 'Teamtailor'],\n    ['smartrecruiters', 'SmartRecruiters'], ['breezy', 'Breezy'], ['himalayas', 'Himalayas'], ['jobicy', 'Jobicy']];\n  const f = map.find(([k]) => h.includes(k));\n  return f ? f[1] : h.replace(/^www\\./, '');\n};\n\nfor (const u of updates) {\n  const cq = u.callback_query;\n  if (!cq || !cq.message) continue;\n  const [code, job_id = ''] = String(cq.data || '').split('|');\n  const action = { a: 'applied', s: 'skipped', l: 'letter', r: 'resume' }[code] || null;\n  if (!action) continue;\n\n  const key = cq.message.chat.id + ':' + cq.message.message_id + ':' + code;\n  if (done.has(key)) continue;\n  done.add(key);\n\n  const text = cq.message.text || '';\n  const ents = cq.message.entities || [];\n  if ((action === 'applied' || action === 'skipped') && /\\n\\n(✅|❌) /.test(text)) continue; // карточка уже обработана\n\n  const line = e => {\n    const l = text.split('\\n').find(x => x.startsWith(e));\n    return l ? l.slice(e.length).trim() : '';\n  };\n  // Новый формат: название вакансии = ссылка во второй строке; старый формат: строки 🔗 🆕 🏢 📌\n  const link = ents.find(e => e.type === 'text_link');\n  const isNew = !!link && !line('🔗');\n  const url = isNew ? link.url : line('🔗');\n  const title = isNew ? text.slice(link.offset, link.offset + link.length) : line('🆕');\n  let company = line('🏢');\n  if (isNew) {\n    const l2 = text.split('\\n')[1] || '';\n    const rest = l2.slice(title.length);\n    company = rest.startsWith(' · ') ? rest.slice(3).trim() : '';\n  }\n  const pm = text.includes('🧭 PM');\n\n  // Кнопки «✍️ Письмо» и «📄 Резюме»: карточку не меняем, готовим ответ через AI\n  if (action === 'letter' || action === 'resume') {\n    out.push({ json: { action, job_id, next_offset, chat_id: cq.message.chat.id, message_id: cq.message.message_id,\n      card: text, url, title, company, pm } });\n    continue;\n  }\n  let salary = '', format = '';\n  if (isNew) {\n    const ml = text.split('\\n').find(x => x.startsWith('💰') || x.startsWith('🌍')) || '';\n    const mm = ml.match(/💰 ([^·]+)/);\n    salary = mm && !/оценка AI/.test(ml.split('🌍')[0]) ? mm[1].trim() : '';\n    const fm = ml.match(/🌍 (.+)$/);\n    format = fm ? fm[1].trim() : '';\n  } else {\n    salary = line('💰').split(' · ')[0];\n    if (salary === 'не указана') salary = '';\n    format = line('🌍');\n  }\n  const mark = action === 'applied' ? `✅ Откликнулся ${nowStr}` : '❌ Не подходит';\n  const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Kyiv' }));\n  const dateShort = [d.getDate(), d.getMonth() + 1, d.getFullYear() % 100].map(n => String(n).padStart(2, '0')).join('.');\n\n  out.push({ json: {\n    action,\n    next_offset,\n    chat_id: cq.message.chat.id,\n    message_id: cq.message.message_id,\n    new_text: toHtml(text, ents) + '\\n\\n' + mark,\n    job_id,\n    // Строка в формате твоей таблицы откликов\n    row: {\n      'Vacancy': url,\n      'Company': company,\n      'Job title': title,\n      'Status': 'Waiting',\n      'Source': isNew ? sourceOf(url) : line('📌'),\n      'Resume': pm ? 'PM' : 'QA',\n      'Response date': dateShort,\n      'Примечания': [salary, format].filter(Boolean).join(' · ')\n    }\n  }});\n}\n\n// Если валидных нажатий нет, всё равно подтверждаем полученные обновления\nif (!out.length) return [{ json: { action: 'none', next_offset } }];\nreturn out;\n"
+      },
+      "name": "Разобрать нажатия",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        160
+      ],
+      "id": "106fa5b5-392e-468e-ba8b-8bb4c3ac0afb"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Только реальные нажатия, без служебной записи\nreturn $input.all().filter(i => i.json.action === 'applied' || i.json.action === 'skipped');\n"
+      },
+      "name": "Только карточки",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "85755e35-4ea9-4166-aac6-f1d48b2b636c"
+    },
+    {
+      "parameters": {
+        "operation": "editMessageText",
+        "chatId": "={{ $json.chat_id }}",
+        "messageId": "={{ $json.message_id }}",
+        "text": "={{ $json.new_text }}",
+        "additionalFields": {
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Обновить карточку",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "6c23c950-9ff0-43d4-9f5d-8edb511758dc",
+      "webhookId": "4dd64680-724e-4e18-a485-66b7f9a02cf3",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// В таблицу откликов идут только вакансии, на которые ты откликнулся: одна строка на вакансию, всё в одну строку, чтобы ячейки не растягивались\nconst store = $getWorkflowStaticData('global');\nconst ai = store.ai || {};\nstore.applied = store.applied || {};\nfor (const [k, t] of Object.entries(store.applied)) if (Date.now() - t > 60 * 864e5) delete store.applied[k];\nconst flat = (s) => String(s || '').replace(/\\s*\\n+\\s*/g, ' ').replace(/\\s{2,}/g, ' ').trim();\nreturn $input.all()\n  .filter(i => i.json.action === 'applied')\n  .filter(i => { const id = i.json.job_id; if (!id) return true; if (store.applied[id]) return false; store.applied[id] = Date.now(); return true; })\n  .map(i => {\n    const rec = ai[i.json.job_id] || {};\n    const row = { ...i.json.row };\n    if (rec.track) row['Resume'] = rec.track === 'pm' ? 'PM' : 'QA';\n    return { json: { ...row, 'Cover letter': flat(rec.letter), 'Правки резюме': flat(rec.resume), 'CV PDF': rec.pdf || '' } };\n  });\n"
+      },
+      "name": "Только отклики",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        160
+      ],
+      "id": "751aadf0-a062-4481-b94d-294df65fdce7"
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "={{ $env.SHEET_TAB || 'Applications' }}",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Vacancy",
+              "displayName": "Vacancy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company",
+              "displayName": "Company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Job title",
+              "displayName": "Job title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Resume",
+              "displayName": "Resume",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Response date",
+              "displayName": "Response date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Примечания",
+              "displayName": "Примечания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cover letter",
+              "displayName": "Cover letter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Правки резюме",
+              "displayName": "Правки резюме",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "handlingExtraData": "insertInNewColumn"
+        }
+      },
+      "name": "Записать отклик в таблицу",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        160
+      ],
+      "id": "8f08bcf4-ede8-49d5-bea0-824e133cd8e7",
+      "credentials": {
+        "googleApi": {
+          "name": "Google Service Account account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot{{ $('Настройки').first().json.token }}/getUpdates?offset={{ $('Разобрать нажатия').last().json.next_offset }}&limit=1&timeout=0",
+        "options": {}
+      },
+      "name": "Подтвердить получение",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        320
+      ],
+      "executeOnce": true,
+      "id": "c8c4d0db-bd18-41bc-84de-aa247c3b851f"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Нажатия «✍️ Письмо» и «📄 Резюме»\nreturn $input.all().filter(i => i.json.action === 'letter' || i.json.action === 'resume');\n"
+      },
+      "name": "Только запросы AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        480
+      ],
+      "id": "a1b2c3d4-0001-4e5f-9a10-000000000001"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "uk-UA,uk;q=0.9,en;q=0.8"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 2000
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          },
+          "timeout": 20000
+        }
+      },
+      "name": "Страница для AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        480
+      ],
+      "id": "a1b2c3d4-0001-4e5f-9a10-000000000002",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Готовим запрос к AI: сопроводительное письмо или адаптация резюме под вакансию. Данные кандидата берутся из узла «Настройки»\nconst v = $('Только запросы AI').item.json;\nconst S = $('Настройки').first().json;\nconst apiKey = S.geminiKey;\nconst C = S.candidate;\nconst BASE = C.base;\nconst EDUCATION = C.education;\nconst LANGUAGES = C.languages;\nconst PROFILE = C.profile + (C.ndaRule ? '\\nNDA rule: ' + C.ndaRule : '');\n\nconst html = typeof $json.data === 'string' ? $json.data : '';\nconst clean = s => String(s || '')\n  .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n  .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '\"')\n  .replace(/&#39;/g, \"'\").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\s+/g, ' ').trim();\nlet ld = '';\nfor (const m of html.matchAll(/<script[^>]*application\\/ld\\+json[^>]*>([\\s\\S]*?)<\\/script>/gi)) {\n  try {\n    const jp = [].concat(JSON.parse(m[1].trim())).flatMap(x => x['@graph'] || [x]).find(x => /JobPosting/.test(String(x['@type'])));\n    if (jp) { ld = 'Company: ' + ((jp.hiringOrganization && jp.hiringOrganization.name) || '') + '\\nDescription: ' + clean(jp.description); break; }\n  } catch (e) {}\n}\nconst vacancy = (ld || clean(html)).slice(0, 8000);\n\nconst track = v.pm\n  ? 'This is a Project / Delivery / Release Manager role: frame process and release ownership from the profile as the main evidence.'\n  : 'This is a QA role: lead with QA experience that matches the requirements.';\n\nconst listBase = (t) => {\n  const b = BASE[t];\n  return `CV version \"${t}\":\\nHeadline: ${b.headline}\\nSummary:\\n${b.summary.map((p, i) => `S${i}: ${p}`).join('\\n')}\\n` +\n    b.jobs.map((j, ji) => `Job ${ji}: ${j.title} at ${j.company}\\n` + j.bullets.map((x, bi) => `  ${ji}.${bi}: ${x}`).join('\\n')).join('\\n') +\n    `\\nSkill groups: ${b.skills.map(s => s[0]).join(' | ')}`;\n};\n\nconst letterTask = `Write a cover letter in English for this vacancy. It must match the CV he sends, so use only these facts and numbers: ${C.letterFacts}.\nStructure, plain text, 110-150 words:\n\"Hello,\" on its own line.\nParagraph 1, 1-2 sentences: the role name, one specific thing about the company or product taken from the vacancy, and why the profile fits. Do not start with \"I want to apply\" or \"I am writing\".\nParagraph 2, 2-3 sentences: the 2-3 facts above that best match the vacancy requirements, with numbers, plus the tools the vacancy asks for that the candidate really has.\nParagraph 3, one sentence: ${C.availability}, happy to talk.\nThen \"Best regards,\" and \"${C.name}\" on separate lines${C.telegram ? ', then \"Telegram: @' + C.telegram + '\"' : ''}.\nRules: first person, confident and specific; numbers from the current job must not be presented as career totals; one idea per sentence, short sentences; no generic phrases like \"strong background\", \"passionate\" or \"I am confident\"; no placeholders or square brackets; no em or en dashes; no markdown. Never claim experience the candidate does not have. Respect the NDA rule if there is one. ${track}`;\n\nconst resumeTask = `Tailor the candidate's CV to this vacancy so it ranks high in ATS and AI screening and reads well for a recruiter. Answer with JSON only.\n\nBase CVs:\n${listBase('qa')}\n\n${BASE.pm ? listBase('pm') : ''}\n\nReturn this JSON:\n{\n \"track\": \"qa\" or \"pm\" (pm only if a pm CV is given and the role is Project, Delivery, Release or Technical Project Manager),\n \"headline\": \"one line, max 70 characters, mirrors the vacancy job title wording where it is truthful; only roles from this list: ${C.headlineRoles}; no seniority words\",\n \"summary\": [\"paragraph 1, 45-75 words\", \"paragraph 2, 25-55 words\"],\n \"order\": {\"0\": [bullet numbers of job 0 in the best order for this vacancy], \"1\": [...]},\n \"skills_order\": [skill group names in the best order],\n \"match\": {\"score\": 0-100, \"matched\": [\"up to 6 vacancy requirements he covers\"], \"gaps\": [\"up to 4 vacancy requirements he does not cover\"], \"advice\": \"1-2 sentences in Russian: what to stress in the interview\"}\n}\nRules:\n- Rewrite only headline and summary. Use the vacancy's own key terms in the summary where the profile supports them, naturally, with no keyword stuffing and no copying of the vacancy text.\n- Keep the strongest numbers from the profile in the summary.\n- Every claim must come from the profile. Never add tools, domains, seniority or experience he does not have. If the vacancy needs something he lacks, put it in gaps, not in the CV.\n- In \"order\", list every bullet number of that job exactly once, most relevant first. You may drop at most 2 least relevant bullets of job 0. Jobs 2 and 3 can be left out of \"order\".\n- \"matched\" lists only requirements the profile clearly proves. Anything the profile does not prove always goes to \"gaps\", never to \"matched\", headline or summary.\n- \"matched\" and \"gaps\" in English, short. Respect the NDA rule if there is one. No em or en dashes.\n${track}`;\n\nconst prompt = `${PROFILE}\n\nVacancy card:\n${v.card}\n\nVacancy page (may be partial or empty):\n${vacancy || '(page not available, use the card only)'}\n\nTask:\n${v.action === 'letter' ? letterTask : resumeTask}`;\n\nconst generationConfig = v.action === 'letter' ? { temperature: 0.4 } : { temperature: 0.3, responseMimeType: 'application/json' };\nreturn { json: { ...v, apiKey, BASE, EDUCATION, LANGUAGES, body: { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig } } };\n"
+      },
+      "name": "Подготовить ответ AI",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        480
+      ],
+      "id": "a1b2c3d4-0001-4e5f-9a10-000000000003"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $json.apiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 9000
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "name": "Gemini ответ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        672,
+        480
+      ],
+      "id": "a1b2c3d4-0001-4e5f-9a10-000000000004",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Достаём ответ AI. Письмо запоминаем для таблицы; для резюме передаём JSON дальше, в сборку PDF\nconst store = $getWorkflowStaticData('global');\nstore.ai = store.ai || {};\nfor (const [k, val] of Object.entries(store.ai)) {\n  if (Date.now() - (val.ts || 0) > 60 * 864e5) delete store.ai[k]; // храним 60 дней\n}\nconst items = $input.all();\nreturn items.map((it, i) => {\n  const v = $('Подготовить ответ AI').itemMatching(i).json;\n  let t = '';\n  try { t = it.json.candidates[0].content.parts.map(p => p.text || '').join('').trim(); } catch (e) {}\n\n  if (v.action === 'resume') {\n    let ai = null;\n    try { ai = JSON.parse(t.replace(/^```(?:json)?\\s*/i, '').replace(/```\\s*$/, '')); } catch (e) {}\n    return { json: { kind: 'resume', chat_id: v.chat_id, message_id: v.message_id, job_id: v.job_id, title: v.title, company: v.company, pm: v.pm, ai, BASE: v.BASE, EDUCATION: v.EDUCATION, LANGUAGES: v.LANGUAGES } };\n  }\n\n  t = t.replace(/\\s*[—–]\\s*/g, ', ').replace(/\\*\\*/g, '');\n  if (t && v.job_id) {\n    const rec = store.ai[v.job_id] || {};\n    rec.letter = t;\n    rec.ts = Date.now();\n    store.ai[v.job_id] = rec;\n  }\n  const head = '✍️ Сопроводительное письмо';\n  const text = t ? head + (v.title ? ': ' + v.title : '') + '\\n\\n' + t : '⚠️ AI не ответил (лимит или сбой). Нажми кнопку ещё раз через минуту.';\n  // Экранируем под HTML, чтобы Telegram не съедал подчёркивания в нике\n  const safe = text.slice(0, 3900).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n  return { json: { kind: 'letter', chat_id: v.chat_id, message_id: v.message_id, text: safe } };\n});\n"
+      },
+      "name": "Текст ответа",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        480
+      ],
+      "id": "a1b2c3d4-0001-4e5f-9a10-000000000005"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "reply_to_message_id": "={{ $json.message_id }}",
+          "parse_mode": "HTML"
+        }
+      },
+      "name": "Ответ в Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1344,
+        368
+      ],
+      "id": "a1b2c3d4-0001-4e5f-9a10-000000000006",
+      "webhookId": "a1b2c3d4-0001-4e5f-9a10-000000000007",
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Дальше идут только письма, резюме уходит отдельной веткой в PDF\nreturn $input.all().filter(i => i.json.kind === 'letter');\n"
+      },
+      "id": "c6afb3a8-ad54-470a-a576-44461c6ac503",
+      "name": "Только письма",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Собираем адаптированное резюме: берём базу (QA или PM), применяем правки AI с проверками, делаем PDF\nconst C = $('Настройки').first().json.candidate;\nconst CONTACTS = { email: C.email, linkedin: C.linkedin, telegram: C.telegram ? 'https://t.me/' + C.telegram : '', phone: C.phone };\nconst store = $getWorkflowStaticData('global');\nstore.ai = store.ai || {};\n\n// Слова, которые нельзя выпускать наружу (NDA) и уровни, которые AI не должен себе приписывать\nconst escRe = (s) => String(s).replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\nconst NDA_RE = (C.ndaWords || []).length ? new RegExp('\\\\b(' + C.ndaWords.map(escRe).join('|') + ')', 'i') : /$^/;\nconst LEVEL_RE = /\\b(senior|lead|head|principal|junior|middle|staff)\\b/gi;\nconst noDash = (s) => String(s || '').replace(/\\s*[—–]\\s*/g, ', ').replace(/\\*\\*/g, '').trim();\n// Имя файла на Google Drive: компания, дата, трек\nconst driveName = (company, track) => {\n  const d = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);\n  const c = String(company || 'Company').replace(/[\\\\/:*?\"<>|]+/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 60) || 'Company';\n  return c + ' ' + d + ' ' + (track === 'pm' ? 'PM' : 'QA') + ' CV.pdf';\n};\nconst words = (s) => String(s || '').split(/\\s+/).filter(Boolean).length;\n\n// ---------- PDF ----------\nfunction makePdf(cv) {\n  const W_REG = [278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];\n  const W_BOLD = [278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];\n  const clean = (s) => String(s || '')\n    .replace(/[‘’]/g, \"'\").replace(/[“”]/g, '\"')\n    .replace(/[–—]/g, '-').replace(/•/g, '\\x95').replace(/ /g, ' ')\n    .replace(/[^\\x20-\\x7E\\xB7\\x95]/g, '');\n  const cw = (ch, bold) => { const c = ch.charCodeAt(0); if (c === 0xB7) return 278; if (c === 0x95) return 350; const t = bold ? W_BOLD : W_REG; return t[c - 32] || 556; };\n  const tw = (s, size, bold) => { let w = 0; for (const ch of s) w += cw(ch, bold); return w * size / 1000; };\n  const esc = (s) => s.replace(/\\\\/g, '\\\\\\\\').replace(/\\(/g, '\\\\(').replace(/\\)/g, '\\\\)').replace(/\\x95/g, '\\\\225').replace(/\\xB7/g, '\\\\267');\n\n  const PW = 595.28, PH = 841.89, M = 48, CW = PW - 2 * M;\n  const pages = []; let ops = []; let annots = []; let y = PH - M;\n  const newPage = () => { if (ops.length) pages.push({ ops, annots }); ops = []; annots = []; y = PH - M; };\n  const need = (h) => { if (y - h < M) newPage(); };\n  const text = (x, yy, s, size, bold, color) => {\n    const col = color || '0 0 0';\n    ops.push(`BT ${col} rg /${bold ? 'F2' : 'F1'} ${size} Tf ${x.toFixed(2)} ${yy.toFixed(2)} Td (${esc(s)}) Tj ET`);\n  };\n  // runs: [{t, bold, url}] wrapped into width\n  const para = (runs, size, opts = {}) => {\n    const lead = opts.lead || size * 1.32; const x0 = M + (opts.indent || 0); const maxW = CW - (opts.indent || 0);\n    const words = [];\n    for (const r of runs) { const parts = clean(r.t).split(/(\\s+)/).filter(p => p.length); for (const p of parts) words.push({ t: p, bold: !!r.bold, url: r.url, sp: /^\\s+$/.test(p) }); }\n    const lines = []; let line = []; let lw = 0;\n    for (const w of words) {\n      const ww = tw(w.sp ? ' ' : w.t, size, w.bold);\n      if (!w.sp && lw + ww > maxW && line.length) { while (line.length && line[line.length - 1].sp) line.pop(); lines.push(line); line = []; lw = 0; }\n      if (w.sp && !line.length) continue;\n      line.push(w); lw += ww;\n    }\n    if (line.length) lines.push(line);\n    lines.forEach((ln, i) => {\n      need(lead); y -= lead;\n      if (i === 0 && opts.bullet) text(x0 - 11, y, '\\x95', size, false);\n      let x = x0; let seg = null;\n      const flush = () => { if (!seg) return; text(seg.x, y, seg.s, size, seg.bold, seg.url ? '0.05 0.27 0.63' : null); if (seg.url) { const w2 = tw(seg.s, size, seg.bold); annots.push([seg.x, y - 2, seg.x + w2, y + size, seg.url]); ops.push(`0.05 0.27 0.63 RG 0.5 w ${seg.x.toFixed(2)} ${(y - 1.5).toFixed(2)} m ${(seg.x + w2).toFixed(2)} ${(y - 1.5).toFixed(2)} l S`); } seg = null; };\n      for (const w of ln) {\n        const s = w.sp ? ' ' : w.t;\n        if (seg && seg.bold === w.bold && seg.url === w.url) seg.s += s; else { flush(); seg = { x, s, bold: w.bold, url: w.url }; }\n        x += tw(s, size, w.bold);\n      }\n      flush();\n    });\n  };\n  const gap = (h) => { y -= h; };\n  const section = (title) => {\n    need(40); gap(10); y -= 13; text(M, y, title.toUpperCase(), 11.5, true, '0.10 0.10 0.10');\n    y -= 5; ops.push(`0.6 0.6 0.6 RG 0.7 w ${M} ${y.toFixed(2)} m ${(PW - M).toFixed(2)} ${y.toFixed(2)} l S`); gap(2);\n  };\n\n  // Header\n  y -= 20; text(M, y, clean(cv.name), 20, true);\n  gap(4); para([{ t: cv.headline, bold: true }], 11.5);\n  gap(1); para([\n    { t: CONTACTS.email, url: 'mailto:' + CONTACTS.email }, { t: ' · ' },\n    { t: 'LinkedIn', url: CONTACTS.linkedin }, { t: ' · ' },\n    ...(CONTACTS.telegram ? [{ t: 'Telegram', url: CONTACTS.telegram }, { t: ' · ' }] : []), { t: [CONTACTS.phone, C.location].filter(Boolean).join(' · ') },\n  ], 10);\n\n  section('Summary');\n  cv.summary.forEach((p, i) => { if (i) gap(3); para([{ t: p }], 10.5); });\n\n  section('Work Experience');\n  cv.jobs.forEach((j, i) => {\n    if (i) gap(7);\n    need(48);\n    para([{ t: j.title, bold: true }, { t: ' · ' + j.company + (j.domain ? ' · ' + j.domain : '') }], 11);\n    para([{ t: j.dates }], 9.5, { lead: 13 });\n    gap(1);\n    j.bullets.forEach(b => para([{ t: b }], 10.5, { indent: 12, bullet: true, lead: 13.6 }));\n  });\n\n  section('Skills');\n  cv.skills.forEach(([k, v]) => para([{ t: k + ': ', bold: true }, { t: v }], 10.5, { indent: 12, bullet: true, lead: 13.6 }));\n\n  section('Education');\n  para([{ t: cv.education }], 10.5);\n  section('Languages');\n  para([{ t: cv.languages }], 10.5);\n  newPage();\n\n  // assemble objects\n  const objs = [];\n  const add = (s) => { objs.push(s); return objs.length; };\n  const fontEnc = '/Encoding /WinAnsiEncoding';\n  const f1 = add(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica ${fontEnc} >>`);\n  const f2 = add(`<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold ${fontEnc} >>`);\n  const pagesId = objs.length + 1; objs.push(null);\n  const kids = [];\n  for (const p of pages) {\n    const content = p.ops.join('\\n');\n    const cid = add(`<< /Length ${Buffer.byteLength(content, 'latin1')} >>\\nstream\\n${content}\\nendstream`);\n    const aids = p.annots.map(a => add(`<< /Type /Annot /Subtype /Link /Rect [${a.slice(0, 4).map(n => n.toFixed(2)).join(' ')}] /Border [0 0 0] /A << /S /URI /URI (${esc(a[4])}) >> >>`));\n    const pid = add(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cid} 0 R${aids.length ? ` /Annots [${aids.map(i => i + ' 0 R').join(' ')}]` : ''} >>`);\n    kids.push(pid);\n  }\n  objs[pagesId - 1] = `<< /Type /Pages /Kids [${kids.map(k => k + ' 0 R').join(' ')}] /Count ${kids.length} >>`;\n  const info = add(`<< /Title (${esc(clean(cv.name + ' CV'))}) /Author (${esc(clean(cv.name))}) /Producer (n8n) >>`);\n  const cat = add(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);\n  let out = '%PDF-1.4\\n%\\xE2\\xE3\\xCF\\xD3\\n'; const offs = [];\n  objs.forEach((o, i) => { offs.push(Buffer.byteLength(out, 'latin1')); out += `${i + 1} 0 obj\\n${o}\\nendobj\\n`; });\n  const xref = Buffer.byteLength(out, 'latin1');\n  out += `xref\\n0 ${objs.length + 1}\\n0000000000 65535 f \\n` + offs.map(o => String(o).padStart(10, '0') + ' 00000 n \\n').join('');\n  out += `trailer\\n<< /Size ${objs.length + 1} /Root ${cat} 0 R /Info ${info} 0 R >>\\nstartxref\\n${xref}\\n%%EOF`;\n  return { buf: Buffer.from(out, 'latin1'), pages: kids.length };\n}\n\n\nconst out = [];\nfor (const it of $input.all()) {\n  const j = it.json;\n  if (j.kind !== 'resume') continue;\n  const ai = j.ai && typeof j.ai === 'object' ? j.ai : null;\n  const notes = [];\n  let track = ai && (ai.track === 'pm' || ai.track === 'qa') ? ai.track : (j.pm ? 'pm' : 'qa');\n  if (!j.BASE[track]) track = 'qa';\n  const base = j.BASE[track];\n\n  // Заголовок\n  let headline = base.headline;\n  if (ai && typeof ai.headline === 'string') {\n    const h = noDash(ai.headline).replace(LEVEL_RE, '').replace(/\\s{2,}/g, ' ').replace(/^[\\s·,]+|[\\s·,]+$/g, '');\n    if (h.length >= 10 && h.length <= 90 && !NDA_RE.test(h)) headline = h; else notes.push('заголовок оставлен базовым');\n  }\n\n  // Summary\n  let summary = base.summary;\n  if (ai && Array.isArray(ai.summary) && ai.summary.length) {\n    const s = ai.summary.slice(0, 2).map(noDash).filter(Boolean);\n    const ok = s.length && s.every(p => words(p) >= 15 && words(p) <= 95 && !NDA_RE.test(p));\n    if (ok) summary = s; else notes.push('Summary оставлен базовым');\n  }\n\n  // Порядок пунктов: каждый номер один раз, из первой работы можно убрать максимум 2\n  const jobs = base.jobs.map((job, ji) => {\n    const want = ai && ai.order && Array.isArray(ai.order[String(ji)]) ? ai.order[String(ji)] : null;\n    if (!want) return job;\n    const seen = new Set();\n    const idx = want.map(Number).filter(n => Number.isInteger(n) && n >= 0 && n < job.bullets.length && !seen.has(n) && seen.add(n));\n    const minKeep = ji === 0 ? job.bullets.length - 2 : job.bullets.length;\n    const full = idx.length >= minKeep ? idx : idx.concat(job.bullets.map((_, n) => n).filter(n => !seen.has(n)));\n    return { ...job, bullets: full.map(n => job.bullets[n]) };\n  });\n\n  // Порядок групп навыков\n  let skills = base.skills;\n  if (ai && Array.isArray(ai.skills_order)) {\n    const pos = (name) => { const k = ai.skills_order.findIndex(x => String(x).toLowerCase().trim() === name.toLowerCase()); return k < 0 ? 99 : k; };\n    skills = [...base.skills].sort((a, b) => pos(a[0]) - pos(b[0]));\n  }\n\n  const cv = { name: C.name, headline, summary, jobs, skills, education: j.EDUCATION, languages: j.LANGUAGES };\n  const { buf, pages } = makePdf(cv);\n  const fileName = `${C.fileName}_${track === 'pm' ? 'Project_Manager' : 'QA_Engineer'}_CV.pdf`;\n\n  // Разбор для Telegram и таблицы\n  const m = ai && ai.match ? ai.match : {};\n  const list = (a) => Array.isArray(a) ? a.slice(0, 6).map(x => '• ' + noDash(x)).join('\\n') : '';\n  const lines = [];\n  lines.push(`📄 Резюме ${track === 'pm' ? 'PM' : 'QA'} под вакансию${j.title ? ': ' + j.title : ''}${j.company ? ' (' + j.company + ')' : ''}`);\n  if (!ai) lines.push('⚠️ AI не ответил, отправляю базовую версию. Нажми «📄 Резюме» ещё раз через минуту, чтобы получить адаптированную.');\n  if (Number.isFinite(Number(m.score))) lines.push(`Совпадение: ${Math.max(0, Math.min(100, Math.round(Number(m.score))))}%`);\n  if (list(m.matched)) lines.push('Совпало:\\n' + list(m.matched));\n  if (list(m.gaps)) lines.push('Не хватает:\\n' + list(m.gaps));\n  if (m.advice) lines.push('Совет: ' + noDash(m.advice));\n  if (notes.length) lines.push('Проверка: ' + notes.join(', '));\n  let caption = lines.join('\\n\\n');\n  if (caption.length > 1000) caption = caption.slice(0, 990) + '…';\n\n  if (j.job_id) {\n    const rec = store.ai[j.job_id] || {};\n    rec.resume = [track === 'pm' ? 'PM' : 'QA', headline, Number.isFinite(Number(m.score)) ? Math.round(Number(m.score)) + '%' : '', Array.isArray(m.gaps) && m.gaps.length ? 'Не хватает: ' + m.gaps.slice(0, 4).map(noDash).join('; ') : ''].filter(Boolean).join(' · ');\n    rec.track = track;\n    rec.ts = Date.now();\n    store.ai[j.job_id] = rec;\n  }\n\n  out.push({\n    json: { chat_id: j.chat_id, message_id: j.message_id, job_id: j.job_id, caption, fileName, pages, track, driveName: driveName(j.company, track) },\n    binary: { data: { data: buf.toString('base64'), mimeType: 'application/pdf', fileName, fileExtension: 'pdf' } },\n  });\n}\nreturn out;\n"
+      },
+      "id": "94acd92a-02c5-4abc-93aa-3e39ba5befe1",
+      "name": "Собрать резюме PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $('Настройки').first().json.token }}/sendDocument",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "chat_id",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "reply_to_message_id",
+              "value": "={{ $json.message_id }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $json.caption }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "document",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "4add13eb-1af8-4bb8-9ebe-f89d554e4f71",
+      "name": "Отправить резюме",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        624
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "upload",
+        "name": "={{ $json.driveName }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "={{ $env.DRIVE_FOLDER_ID }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "id": "31d5f789-59dd-41cc-8f2e-9c80039d2080",
+      "name": "Сохранить PDF на Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        800
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Запоминаем ссылку на PDF в Google Drive, чтобы при отклике она попала в таблицу (колонка CV PDF).\n// Если Drive не ответил (обычно слетел вход раз в 7 дней), отправляем предупреждение в Telegram.\nconst store = $getWorkflowStaticData('global');\nstore.ai = store.ai || {};\nconst warn = [];\n$input.all().forEach((it, i) => {\n  const src = $('Собрать резюме PDF').itemMatching(i).json;\n  const id = it.json && it.json.id;\n  if (id && src.job_id) {\n    const rec = store.ai[src.job_id] || {};\n    rec.pdf = it.json.webViewLink || `https://drive.google.com/file/d/${id}/view`;\n    rec.ts = Date.now();\n    store.ai[src.job_id] = rec;\n  } else if (!id) {\n    warn.push({ json: {\n      chat_id: src.chat_id,\n      message_id: src.message_id,\n      text: '⚠️ PDF не сохранился на Google Drive, поэтому в таблице не будет ссылки на него. Скорее всего, слетел вход в Google (в тестовом режиме это бывает раз в 7 дней). Открой http://localhost:5678/home/credentials, подключение Google Drive, нажми «Sign in with Google» и Save, потом снова нажми «📄 Резюме».',\n    } });\n  }\n});\nreturn warn;\n"
+      },
+      "id": "553a5040-e276-489f-8b93-229cfc23f7f4",
+      "name": "Запомнить ссылку на PDF",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{ $('Настройки').first().json.token }}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ chat_id: $json.chat_id, text: $json.text, reply_to_message_id: $json.message_id }) }}",
+        "options": {}
+      },
+      "id": "3f9831ef-2c5d-44bd-a19d-7ebc9bde7954",
+      "name": "Предупредить про Drive",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1792,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "29cd532a-5f70-4513-9ebf-acb5a9a83540",
+              "leftValue": "={{ !!($json.candidates && $json.candidates.length) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d5c3da6a-3bc3-4606-bfc1-254f8653532b",
+      "name": "Gemini ответил?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        892,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $('Настройки').first().json.groqKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(Object.assign({ model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: $('Подготовить ответ AI').item.json.body.contents[0].parts[0].text }], temperature: 0.4 }, $('Подготовить ответ AI').item.json.action === 'resume' ? { response_format: { type: 'json_object' } } : {})) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 3000
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "af823d69-e8c7-4aa9-939d-dc95f2fdd1f9",
+      "name": "Запасной AI (Groq)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1112,
+        680
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Ответ Groq приводим к формату Gemini, чтобы дальше всё работало как обычно\nreturn $input.all().map((it, i) => {\n  const j = it.json || {};\n  let text = '';\n  try { text = j.choices[0].message.content || ''; } catch (e) {}\n  return {\n    json: text ? { candidates: [{ content: { parts: [{ text }] } }], fromGroq: true } : { error: j.error || 'Groq не ответил' },\n    pairedItem: { item: i },\n  };\n});"
+      },
+      "id": "d65b57fb-697c-4465-9100-d0e9fc74bf35",
+      "name": "Ответ Groq как Gemini",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1332,
+        680
+      ]
+    }
+  ],
+  "connections": {
+    "Каждую минуту": {
+      "main": [
+        [
+          {
+            "node": "Настройки",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Настройки": {
+      "main": [
+        [
+          {
+            "node": "Получить нажатия",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Получить нажатия": {
+      "main": [
+        [
+          {
+            "node": "Разобрать нажатия",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Разобрать нажатия": {
+      "main": [
+        [
+          {
+            "node": "Только карточки",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Только отклики",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Подтвердить получение",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Только запросы AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Только карточки": {
+      "main": [
+        [
+          {
+            "node": "Обновить карточку",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Только отклики": {
+      "main": [
+        [
+          {
+            "node": "Записать отклик в таблицу",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Только запросы AI": {
+      "main": [
+        [
+          {
+            "node": "Страница для AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Страница для AI": {
+      "main": [
+        [
+          {
+            "node": "Подготовить ответ AI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Подготовить ответ AI": {
+      "main": [
+        [
+          {
+            "node": "Gemini ответ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini ответ": {
+      "main": [
+        [
+          {
+            "node": "Gemini ответил?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Текст ответа": {
+      "main": [
+        [
+          {
+            "node": "Только письма",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Собрать резюме PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Только письма": {
+      "main": [
+        [
+          {
+            "node": "Ответ в Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Собрать резюме PDF": {
+      "main": [
+        [
+          {
+            "node": "Отправить резюме",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Сохранить PDF на Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сохранить PDF на Drive": {
+      "main": [
+        [
+          {
+            "node": "Запомнить ссылку на PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запомнить ссылку на PDF": {
+      "main": [
+        [
+          {
+            "node": "Предупредить про Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini ответил?": {
+      "main": [
+        [
+          {
+            "node": "Текст ответа",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Запасной AI (Groq)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Запасной AI (Groq)": {
+      "main": [
+        [
+          {
+            "node": "Ответ Groq как Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ответ Groq как Gemini": {
+      "main": [
+        [
+          {
+            "node": "Текст ответа",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "name": "Telegram buttons",
+  "pinData": {}
+}

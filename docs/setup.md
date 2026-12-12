@@ -31,16 +31,20 @@ You need: a Mac or Linux computer that stays on while you want the bot to work (
 
 After creating the bot, open it in Telegram and press **Start**, otherwise it cannot write to you.
 
-## 3. Put the keys into one local file
+## 3. Keys and settings files
+
+Clone the repo into your home folder and run the setup once:
 
 ```
-zsh scripts/setup.sh
+git clone https://github.com/KushnarovViktor/ai-job-hunter.git ~/ai-job-hunter
+cd ~/ai-job-hunter && zsh scripts/setup.sh
 ```
 
-This creates two files in your home folder:
+This creates three files in your home folder:
 
-- `~/.n8n-keys`, the only place where keys live. It opens in a text editor: fill in each value after `=`, without spaces or quotes, and save.
-- `~/start-n8n.command`, the command that starts n8n with these keys.
+- `~/.n8n-keys`, the only place where keys live. Fill in each value after `=`, without spaces or quotes.
+- `~/.ajh/config.json`, your settings (step 10).
+- `~/start-n8n.command`, which validates the settings and starts n8n with them and the keys.
 
 ## 4. Start n8n
 
@@ -48,15 +52,15 @@ This creates two files in your home folder:
 ~/start-n8n.command
 ```
 
-Wait for `Editor is now accessible via: http://localhost:5678`, open it and create the owner account. Keep this Terminal window open (you can minimize it). From now on always start n8n with this command: the plain `n8n` command does not see your keys.
+Wait for `Editor is now accessible via: http://localhost:5678`, open it and create the owner account. Keep this Terminal window open (you can minimize it). From now on always start n8n with this command: the plain `n8n` command does not see your keys and settings. If the settings have an error, the window shows it and n8n does not start.
 
-Docker instead (any OS, runs 24/7): `cp .env.example .env`, fill it in, `docker compose up -d`.
+Docker instead (any OS, runs 24/7): `cp .env.example .env`, fill it in, `node scripts/config.js dotenv ~/.ajh/config.json`, `docker compose up -d`.
 
 ## 5. Google Sheet for the applications log
 
 1. Create a Google Sheet with a tab named `Applications` and this header row (exact names):
 
-   `Vacancy | Company | Job title | Status | Source | Resume | Response date | Примечания | Cover letter | Правки резюме | CV PDF`
+   `Vacancy | Company | Job title | Status | Source | Resume | Response date | Notes | Cover letter | CV changes | CV PDF`
 
 2. Put its ID (between `/d/` and `/edit` in the URL) into `SHEET_ID` in `~/.n8n-keys`.
 3. Create a Google Cloud project: https://console.cloud.google.com/projectcreate (no billing needed).
@@ -77,9 +81,9 @@ A service account cannot store files on a personal Drive, so Drive uses OAuth:
 
 In Testing mode Google asks to sign in again every 7 days: Credentials → Google Drive → Sign in with Google → Save. The bot warns you in Telegram when a PDF could not be saved.
 
-## 7. Telegram credential
+## 7. Telegram
 
-n8n → Credentials → Create → **Telegram API** → paste the bot token → Save. Name it `Telegram account`.
+Nothing to set up in n8n: the workflows send messages with `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` from `~/.n8n-keys`. Send any message to your bot once, so it is allowed to write to you.
 
 ## 8. LinkedIn job alerts (optional, recommended)
 
@@ -95,17 +99,16 @@ For each file in `workflows/`:
 
 1. n8n → **Create workflow**.
 2. Open the JSON file in a text editor, copy everything, click the empty canvas, paste (Cmd+V).
-3. Open every node with a red warning and select the matching credential from step 5-8.
+3. Open every node with a red warning (Google Sheets, Google Drive, IMAP) and select the matching credential.
 4. Save (Cmd+S).
 
-## 10. Add your profile
+## 10. Your settings
 
-Two places, both described in [configuration.md](configuration.md):
+Edit `~/.ajh/config.json`: language, market, roles, salary, dream companies and your candidate profile with a base CV. Every field is described in [configuration.md](configuration.md). Check it and restart n8n:
 
-1. **Telegram buttons → node «Настройки»:** `CANDIDATE` with your contacts, profile facts and base CV.
-2. **Job Hunter → node «Подготовить запрос AI»:** `TARGET` salary and `PROFILE`, the short version of the same facts for scoring.
-
-Optionally edit the dream companies in **Job Hunter → «Собрать карточку»**.
+```
+node ~/ai-job-hunter/scripts/config.js validate
+```
 
 ## 11. Publish
 
@@ -117,4 +120,4 @@ The first cards arrive within 30-60 minutes, fewer on weekends. Press ✍️ on 
 
 ## Updating later
 
-Import the new version of a workflow over the old one: open the workflow, click the canvas, Cmd+A, Delete, paste the new JSON, reselect credentials if asked, Save, Publish. The bot's memory of sent vacancies is kept. Your profile lives in nodes, so copy it out before replacing «Настройки» or «Подготовить запрос AI».
+`git pull` in the repo, then import the new version of each workflow over the old one: open the workflow, click the canvas, Cmd+A, Delete, paste the new JSON, reselect credentials if asked, Save, Publish. Your settings and keys live outside the workflows and are kept, and so is the bot's memory.

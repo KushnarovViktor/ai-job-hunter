@@ -1,0 +1,17 @@
+{
+  "id": "project-manager",
+  "label": "Project / Delivery Manager",
+  "include": "project manager|delivery manager|program manager|\\bpm\\b|проджект|проєкт",
+  "exclude": "product manager",
+  "dou": [
+    "Project Manager"
+  ],
+  "djinni": [
+    "Project Manager"
+  ],
+  "djinniVerified": [
+    "Project Manager"
+  ],
+  "linkedin": "project manager",
+  "skills": "delivery, Scrum/Kanban, planning, risk management, stakeholder communication, Jira"
+}

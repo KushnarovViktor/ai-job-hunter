@@ -1,75 +1,102 @@
 # Configuration
 
-Everything personal lives in a few clearly marked places at the top of Code nodes. Open a node with a double click.
+All settings live in `~/.ajh/config.json` (created by `scripts/setup.sh` from [config.example.json](../config/config.example.json)). Keys live separately in `~/.n8n-keys`.
 
-## Your profile and CV (Telegram buttons → «Настройки»)
+After editing:
 
-The `CANDIDATE` object is used for cover letters and tailored CVs.
+```
+node ~/ai-job-hunter/scripts/config.js validate     # checks the file and prints a summary
+```
 
-| Field | What to put |
-|---|---|
-| `name`, `fileName` | Your name and the start of the PDF file name |
-| `location`, `email`, `linkedin`, `telegram`, `phone` | Shown in the CV header; `telegram` without @ |
-| `availability` | Last sentence of the letter, e.g. "remote from Ukraine, can start 2 weeks after an offer" |
-| `profile` | Ground truth for the AI: roles, years, domains, tools, numbers, limits. The AI never claims anything that is not here |
-| `ndaRule`, `ndaWords` | If an NDA forbids details, describe it and list forbidden words; a tailored summary containing them is replaced by your base one |
-| `letterFacts` | The facts and numbers the letter may use; keep them identical to the CV |
-| `headlineRoles` | Job titles the AI may put into the CV headline |
-| `base.qa` | Your base CV: headline, two summary paragraphs, jobs with bullets, skill groups |
-| `base.pm` | Optional second CV for Project/Delivery/Release Manager roles, or `null` |
-| `education`, `languages` | Shown at the end of the CV |
+then restart n8n (close the Terminal window, double-click `~/start-n8n.command`). Editors like VS Code autocomplete fields thanks to `config/config.schema.json`.
 
-How tailoring works: the AI rewrites only the headline and the summary, and reorders bullets and skill groups. Bullets themselves are never rewritten. Seniority words are removed from the headline. If the AI does not answer, your base CV is sent.
+Out of the box every filter is off: the bot sends every IT vacancy it finds in the market, for all 29 roles, scored by AI but not filtered by score. Turn on only the filters you need. A ready strict example (remote QA in Ukraine): [config/examples/qa-remote-ukraine.json](../config/examples/qa-remote-ukraine.json).
 
-## Scoring profile (Job Hunter → «Подготовить запрос AI»)
+## Main settings
 
-- `TARGET`: your salary target, used for "salary vs target".
-- `PROFILE`: a short version of the same facts, plus what you want (remote, domains, level). Keep it consistent with `CANDIDATE.profile`.
-- `PM_TRACK`: rules for scoring Project/Delivery/Release Manager roles.
-
-## Dream companies (Job Hunter → «Собрать карточку»)
-
-`DREAM` is a list of company name parts. Their vacancies arrive with ⭐ even below the score threshold, but only if they pass the remote and Ukraine filters. `MIN_SCORE` (50) is the threshold for everyone else.
-
-## Filters (Job Hunter → «Новые вакансии»)
-
-| Setting | Default | Meaning |
+| Field | Default | Meaning |
 |---|---|---|
-| `MAX_PER_RUN` | 10 | Cards per run, the rest come next run |
-| `MAX_AGE_DAYS` | 4 | Older vacancies are ignored |
-| `SALARY_FLOOR` | 2000 | If a salary is stated and its maximum is lower (USD/month), skip |
-| `UAH_PER_USD` | 42 | Rate for salaries in hryvnia |
-| `EXCLUDE_LATIN`, `EXCLUDE_CYR` | junior, trainee, AQA, automation… | Title words that drop a vacancy before AI |
-| `PM_RE`, `PM_EXCLUDE` | | Which titles count as the PM track |
+| `language` | `en` | Telegram interface and AI notes: `en`, `uk`, `ru`. Letters and CVs are always in English. |
+| `market` | `ua` | `ua`, `eu-remote` (preview), `global-remote` (preview). Decides sources, currencies and location rules. |
+| `roles` | `"all"` | `"all"` or a list of role ids (`npm run roles` lists them) and custom roles, see below. |
+| `minLevel` | `any` | Drops titles below it: `junior` drops trainee and intern, `middle` also junior, `senior` also middle. `any` keeps all. |
+| `workFormat` | `any` | `remote`: office and hybrid are never shown, dream companies included. `any`: show all. |
+| `locationCheck` | `false` | `true`: drop vacancies the AI says you cannot take while living in `candidate.livesIn`. |
+| `maxAgeDays` | `14` | Older vacancies are ignored. |
+| `minScore` | `0` | AI score threshold for a card. 50 is a good start once your profile is filled in. |
+| `maxPerRun` | `10` | Vacancies scored per 10-minute run; the rest waits in the queue. |
+| `maxQueue` | `300` | Queue limit; beyond it the oldest waiting vacancies are dropped. |
+| `timeZone` | `Europe/Kyiv` | Used for dates in the sheet. |
+| `salary.targetUsd` | `0` | Monthly target, used by the AI to say above, within or below. |
+| `salary.floorUsd` | `0` | If a stated salary maximum is below this, the vacancy is dropped. Salaries in UAH, EUR, PLN are converted. |
+| `dreamCompanies` | `[]` | Shown with ⭐ even below `minScore`. Other filters still apply. |
+| `excludeCompanies` | `[]` | Never shown (exact name, case ignored). |
+| `excludeTitleWords` | `[]` | Words that drop a vacancy by title. |
 
-Final filters in «Собрать карточку»: office and hybrid never pass; "cannot work from Ukraine" never passes; score below `MIN_SCORE` does not pass unless it is a dream company.
+## Candidate
 
-To target another country, change the `ukraine_allowed` wording and the profile in «Подготовить запрос AI», the `geoId` in «Запросы LinkedIn» and the `country` parameter for Himalayas in «Компании ATS».
+`candidate.profile` is the ground truth for scoring, letters and CVs. Write facts only: years, domains, tools, numbers, what you do **not** have. The AI never adds anything beyond it.
+
+| Field | Used for |
+|---|---|
+| `name`, `email`, `linkedin`, `telegram`, `phone`, `location` | CV header and letter signature |
+| `livesIn` | Location check: can you take the job from there |
+| `availability` | Last line of the letter |
+| `letterFacts` | The only numbers a letter may use |
+| `headlineRoles` | Titles the AI may put into the CV headline |
+| `ndaRule`, `ndaWords` | Rule for the AI and words that must never appear in a CV |
+| `education`, `languages` | CV sections |
+| `base` | Base CVs: `base.default` is required for 📄; add `base.<roleId>` (for example `base["release-manager"]`) to use a different CV for that role |
+
+## Roles
+
+Built-in presets: `npm run roles`. With `"all"` the bot watches every preset; LinkedIn queries are grouped five roles per request and remote boards are read without a query, so the number of requests stays small. A custom role:
+
+```json
+"roles": ["qa", { "id": "game-qa", "label": "Game QA", "include": "game|games|gaming", "exclude": "designer",
+  "dou": ["QA"], "djinni": ["QA"], "linkedin": "game QA tester", "skills": "game testing, consoles, Jira" }]
+```
+
+`include` and `exclude` are regular expressions matched against the title (case ignored). A vacancy is never shown unless its title matches a configured role.
 
 ## Sources
 
-| Source | Node | How to change |
+Sources come from the market preset. Per-source settings:
+
+```json
+"sources": { "jooble": { "everyMinutes": 720 }, "linkedin-search": { "enabled": false } }
+```
+
+| Source id | Default cadence | Notes |
 |---|---|---|
-| DOU, Djinni (QA and PM) | RSS DOU, RSS Djinni, RSS DOU PM, RSS Djinni PM | Category in the URL |
-| Jooble | Jooble, Jooble PM | `keywords` in the request body |
-| Telegram channels | Telegram InGameJob, Telegram Remote QA Jobs | Channel URL `https://t.me/s/<channel>`; parser rules in `TG_CHANNELS` in «Новые вакансии» |
-| LinkedIn alerts | Письма LinkedIn | Create more alerts on LinkedIn, no change in n8n |
-| LinkedIn search | Запросы LinkedIn | The `Q` list of searches |
-| Company career pages | Компании ATS | Add a line `{ ats, slug, company }`; supported: lever, greenhouse, greenhouse_eu, recruitee, teamtailor, smartrecruiters, breezy, himalayas, jobicy |
+| `dou` | 30 min | DOU RSS per role category |
+| `djinni` | 30 min | Djinni RSS per role keyword |
+| `jooble` | 12 h | Needs `JOOBLE_API_KEY`; skipped without it |
+| `linkedin-search` | 2 h | Public guest search, last 24 h |
+| `linkedin-email` | on new mail | Job alert emails via IMAP |
+| `telegram` | 1 h | Public channels: presets per role, or your own list in `telegramChannels` |
+| `ats` | 3 h | Company career sites from `companyBoards` |
+| `remote-boards` | 3 h | Himalayas and Jobicy |
+| `rss` | 1 h | Any feed from `extraFeeds` |
 
-## Schedules
+Company career sites:
 
-| Trigger | Default |
-|---|---|
-| Каждые 30 минут | Job boards and channels |
-| Каждые 2 часа (LinkedIn) | LinkedIn public search |
-| Каждые 3 часа | Company career pages |
-| Раз в сутки | Jooble |
-| Каждые 10 минут (повторы) | Vacancies the AI could not score are retried for up to 24 h |
-| Раз в день (тишина) | 10:07, silence alert |
+```json
+"companyBoards": [{ "ats": "greenhouse", "slug": "grammarly", "company": "Grammarly" }]
+```
 
-Gemini free tier allows about 15 requests per minute and a few hundred per day; the «AI оценка» node waits 9 seconds between vacancies to stay inside it.
+Supported `ats`: `lever`, `greenhouse`, `greenhouse_eu`, `ashby`, `workable`, `recruitee`, `teamtailor`, `smartrecruiters`, `breezy`. The slug is the part of the careers URL: `jobs.lever.co/<slug>`, `job-boards.greenhouse.io/<slug>`, `jobs.ashbyhq.com/<slug>`, `apply.workable.com/<slug>`, `<slug>.recruitee.com`, `<slug>.teamtailor.com`, `<slug>.breezy.hr`.
 
-## Silence alert (Job Hunter → «Проверка тишины»)
+Telegram channels: `"telegramChannels": ["channel_name", { "name": "remote_only_channel", "allRemote": true }]`.
 
-`LIMIT_H` sets how many hours each source may stay silent before an alert. `HINT` holds the advice shown for a source.
+## AI
+
+```json
+"ai": { "providers": ["gemini", "groq", "openai"], "models": { "gemini": "gemini-flash-lite-latest" } }
+```
+
+Providers without a key in `~/.n8n-keys` are skipped. `openai` means any OpenAI-compatible API: set `OPENAI_API_KEY` and `OPENAI_BASE_URL`.
+
+## Health
+
+The daily report at 10:07 lists sources that returned nothing longer than their limit (24 h for frequent boards, 48 h for Telegram, emails, Jooble and remote boards) and yesterday's funnel with drop reasons.

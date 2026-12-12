@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.0 (2026-12-12)
+
+Universal template: any IT role, several markets, settings outside the workflows.
+
+- Open defaults: all roles, no level, format, score or location filters until you turn them on (ADR 8). Strict example in `config/examples/qa-remote-ukraine.json`.
+- Bounded queue (`maxQueue`), batched LinkedIn requests for many roles.
+
+- 29 role presets and custom roles; market presets `ua` (stable), `eu-remote` and `global-remote` (preview).
+- One config file `~/.ajh/config.json`, validated on start, JSON Schema for autocomplete, `scripts/config.js`.
+- Interface in English, Ukrainian or Russian.
+- Source adapters with one contract; new: Ashby and Workable career sites, any RSS feed. One generic HTTP node instead of a node per feed.
+- AI provider chain Gemini, Groq, any OpenAI-compatible API; answers validated and clamped; prompt versioned.
+- Keys only in HTTP node expressions, never in execution data; Telegram credential removed.
+- Daily digest with drop reasons; silence limits per source; loud alert on invalid config.
+- Overflow over the per-run cap is queued instead of dropped.
+- Workflows generated from `src/` by `scripts/build.js`; offline tests run the generated nodes; CI checks the build.
+- Sheet columns `Notes` and `CV changes` (were Russian).
+- v1 moved to `legacy/v1`.
+- Verified in a live n8n 2.35 run: 70 source requests, 10 vacancies scored by Gemini, 10 cards delivered.
+- Fix found in the live run: literal `$('Node')` references so the n8n task runner passes upstream data.
+- Start script warns about missing Telegram and Gemini keys.
+
 ## 1.0.0 (2026-12-12)
 
 First public version.

@@ -1,0 +1,24 @@
+{
+  "id": "global-remote",
+  "label": "Global remote",
+  "status": "preview",
+  "rates": {
+    "EUR": 0.92,
+    "GBP": 0.79,
+    "UAH": 42
+  },
+  "salaryCurrency": "USD",
+  "adapters": [
+    "linkedin-email",
+    "ats",
+    "remote-boards"
+  ],
+  "linkedin": {
+    "geoId": "92000000",
+    "location": "Worldwide"
+  },
+  "telegramChannels": [],
+  "officeTitle": "(?<![\\p{L}])(office|on.?site|onsite|hybrid)(?![\\p{L}])",
+  "locationAllow": "remote|worldwide|anywhere|global",
+  "sanctionedHint": true
+}

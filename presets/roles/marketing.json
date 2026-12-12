@@ -1,0 +1,16 @@
+{
+  "id": "marketing",
+  "label": "Marketing / SEO / Content",
+  "include": "marketing|marketer|\\bseo\\b|content manager|smm|ppc|growth|маркетолог",
+  "exclude": "",
+  "dou": [
+    "Marketing",
+    "SEO"
+  ],
+  "djinni": [
+    "Marketing"
+  ],
+  "djinniVerified": [],
+  "linkedin": "digital marketing manager",
+  "skills": "performance marketing, SEO, analytics, content, paid ads"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "data-analyst",
+  "label": "Data / BI Analyst",
+  "include": "data analyst|bi analyst|bi developer|product analyst|analytics engineer|аналітик даних",
+  "exclude": "",
+  "dou": [
+    "Analyst",
+    "Big Data"
+  ],
+  "djinni": [
+    "Data Analyst"
+  ],
+  "djinniVerified": [],
+  "linkedin": "data analyst",
+  "skills": "SQL, BI tools (Tableau, Power BI, Looker), Python or R, statistics, dashboards"
+}

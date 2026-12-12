@@ -1,0 +1,17 @@
+{
+  "id": "mobile-cross",
+  "label": "Flutter / React Native Developer",
+  "include": "flutter|react native|dart",
+  "exclude": "",
+  "dou": [
+    "Flutter",
+    "React Native"
+  ],
+  "djinni": [
+    "Flutter",
+    "React Native"
+  ],
+  "djinniVerified": [],
+  "linkedin": "flutter developer",
+  "skills": "Flutter/Dart or React Native, state management, native integrations"
+}

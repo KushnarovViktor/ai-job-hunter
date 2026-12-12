@@ -1,0 +1,17 @@
+{
+  "id": "qa-automation",
+  "label": "QA Automation Engineer",
+  "include": "automation|\\baqa\\b|sdet|developer in test|автоматиз",
+  "exclude": "manual",
+  "dou": [
+    "QA"
+  ],
+  "djinni": [
+    "QA Automation"
+  ],
+  "djinniVerified": [
+    "QA Automation"
+  ],
+  "linkedin": "QA automation engineer",
+  "skills": "test automation frameworks (Playwright, Cypress, Selenium), JS/TS, Java or Python, CI pipelines, API automation"
+}

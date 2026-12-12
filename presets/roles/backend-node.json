@@ -1,0 +1,15 @@
+{
+  "id": "backend-node",
+  "label": "Node.js Developer",
+  "include": "node\\.?js|nestjs|express",
+  "exclude": "",
+  "dou": [
+    "Node.js"
+  ],
+  "djinni": [
+    "Node.js"
+  ],
+  "djinniVerified": [],
+  "linkedin": "node.js developer",
+  "skills": "Node.js, TypeScript, NestJS or Express, SQL/NoSQL, REST/GraphQL"
+}

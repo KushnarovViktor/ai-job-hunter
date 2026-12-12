@@ -1,0 +1,27 @@
+{
+  "id": "qa",
+  "label": "Manual QA Engineer",
+  "include": "\\bqa\\b|quality assurance|tester|testing engineer|test engineer|тестувальник|тестировщик",
+  "exclude": "automation|sdet|\\baqa\\b|developer in test|performance",
+  "dou": [
+    "QA"
+  ],
+  "djinni": [
+    "QA"
+  ],
+  "djinniVerified": [
+    "QA"
+  ],
+  "linkedin": "manual QA engineer",
+  "skills": "test design, web and mobile testing, API testing (Postman), SQL, bug tracking (Jira), regression, release testing",
+  "telegram": [
+    {
+      "name": "remote_qa_jobs",
+      "allRemote": true
+    },
+    {
+      "name": "ingamejob_qa",
+      "requireCompany": true
+    }
+  ]
+}

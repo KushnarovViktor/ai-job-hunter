@@ -1,0 +1,15 @@
+{
+  "id": "support",
+  "label": "Customer / Technical Support",
+  "include": "support|customer success|helpdesk|help desk|підтримк|поддержк",
+  "exclude": "",
+  "dou": [
+    "Support"
+  ],
+  "djinni": [
+    "Support"
+  ],
+  "djinniVerified": [],
+  "linkedin": "technical support",
+  "skills": "customer communication, ticketing (Zendesk), troubleshooting, English"
+}

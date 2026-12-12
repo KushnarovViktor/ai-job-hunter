@@ -1,0 +1,17 @@
+{
+  "id": "backend-python",
+  "label": "Python Developer",
+  "include": "python",
+  "exclude": "",
+  "dou": [
+    "Python"
+  ],
+  "djinni": [
+    "Python"
+  ],
+  "djinniVerified": [
+    "Python"
+  ],
+  "linkedin": "python developer",
+  "skills": "Python, Django/FastAPI/Flask, SQL, REST, async, Docker"
+}

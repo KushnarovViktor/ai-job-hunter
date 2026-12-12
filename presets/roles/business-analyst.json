@@ -1,0 +1,17 @@
+{
+  "id": "business-analyst",
+  "label": "Business / System Analyst",
+  "include": "business analyst|system analyst|systems analyst|\\bba\\b|бізнес.аналітик|бизнес.аналитик",
+  "exclude": "data analyst",
+  "dou": [
+    "Analyst"
+  ],
+  "djinni": [
+    "Business Analyst"
+  ],
+  "djinniVerified": [
+    "Business Analyst"
+  ],
+  "linkedin": "business analyst",
+  "skills": "requirements, BPMN/UML, user stories, stakeholder interviews, SQL basics"
+}

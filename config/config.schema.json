@@ -1,0 +1,321 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Job Hunter config",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "language": {
+      "enum": [
+        "en",
+        "uk",
+        "ru"
+      ],
+      "description": "Telegram interface and AI notes language"
+    },
+    "market": {
+      "enum": [
+        "eu-remote",
+        "global-remote",
+        "ua"
+      ]
+    },
+    "roles": {
+      "anyOf": [
+        {
+          "const": "all"
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "android",
+                  "backend-dotnet",
+                  "backend-go",
+                  "backend-java",
+                  "backend-node",
+                  "backend-php",
+                  "backend-python",
+                  "business-analyst",
+                  "data-analyst",
+                  "data-engineer",
+                  "designer",
+                  "devops",
+                  "frontend",
+                  "fullstack",
+                  "ios",
+                  "marketing",
+                  "ml-engineer",
+                  "mobile-cross",
+                  "product-manager",
+                  "project-manager",
+                  "qa-automation",
+                  "qa",
+                  "recruiter",
+                  "release-manager",
+                  "sales",
+                  "scrum-master",
+                  "security",
+                  "support",
+                  "technical-writer"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "label",
+                  "include"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "include": {
+                    "type": "string"
+                  },
+                  "exclude": {
+                    "type": "string"
+                  },
+                  "dou": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "djinni": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "linkedin": {
+                    "type": "string"
+                  },
+                  "skills": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "minLevel": {
+      "enum": [
+        "junior",
+        "middle",
+        "senior",
+        "any"
+      ]
+    },
+    "workFormat": {
+      "enum": [
+        "any",
+        "remote"
+      ]
+    },
+    "locationCheck": {
+      "type": "boolean"
+    },
+    "maxQueue": {
+      "type": "integer",
+      "minimum": 10
+    },
+    "maxAgeDays": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "minScore": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "maxPerRun": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    },
+    "timeZone": {
+      "type": "string"
+    },
+    "salary": {
+      "type": "object",
+      "properties": {
+        "targetUsd": {
+          "type": "number"
+        },
+        "floorUsd": {
+          "type": "number"
+        }
+      }
+    },
+    "dreamCompanies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeCompanies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeTitleWords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "everyMinutes": {
+            "type": "number",
+            "minimum": 10
+          }
+        }
+      }
+    },
+    "telegramChannels": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "allRemote": {
+                "type": "boolean"
+              },
+              "requireCompany": {
+                "type": "boolean"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "extraFeeds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "roleId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "companyBoards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "ats",
+          "slug"
+        ],
+        "properties": {
+          "ats": {
+            "enum": [
+              "lever",
+              "greenhouse",
+              "greenhouse_eu",
+              "ashby",
+              "workable",
+              "recruitee",
+              "teamtailor",
+              "smartrecruiters",
+              "breezy"
+            ]
+          },
+          "slug": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "properties": {
+        "providers": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "gemini",
+              "groq",
+              "openai"
+            ]
+          }
+        },
+        "models": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "livesIn": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "ndaRule": {
+          "type": "string"
+        },
+        "ndaWords": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "base": {
+          "type": "object"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

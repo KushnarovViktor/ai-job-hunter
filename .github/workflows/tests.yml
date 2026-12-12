@@ -3,18 +3,20 @@ on:
   push:
   pull_request:
 jobs:
-  code-nodes:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Validate workflow JSON
-        run: for f in workflows/*.json; do node -e "JSON.parse(require('fs').readFileSync('$f','utf8'))" && echo "ok $f"; done
-      - name: Offline tests for all Code nodes
-        run: node tests/run.js
-      - name: No secrets or personal IDs in workflows
+      - name: Workflows match the sources (no hand edits in generated JSON)
+        run: node scripts/build.js --check
+      - name: Unit, adapter and end-to-end tests
+        run: node --test "tests/unit/*.test.js"
+      - name: Example config is valid
+        run: node scripts/config.js validate config/config.example.json && node scripts/config.js validate config/examples/qa-remote-ukraine.json
+      - name: No secrets or personal IDs
         run: |
-          if grep -E -i 'AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|apify_api_|[0-9]{8,10}:[A-Za-z0-9_-]{35}' -r workflows; then
+          if grep -E -i 'AIza[0-9A-Za-z_-]{20,}|gsk_[0-9A-Za-z]{20,}|apify_api_|[0-9]{8,10}:[A-Za-z0-9_-]{35}' -r workflows src presets config; then
             echo "Possible secret found"; exit 1; fi
