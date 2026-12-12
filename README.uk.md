@@ -23,7 +23,7 @@
 ## Швидкий старт
 
 1. Встановіть Node.js 22 і n8n: `npm install -g n8n`.
-2. Склонуйте репозиторій у `~/ai-job-hunter` і запустіть `zsh scripts/setup.sh`.
+2. Склонуйте репозиторій у `~/ai-job-hunter` і запустіть `bash scripts/setup.sh`.
 3. Заповніть ключі в `~/.n8n-keys` і налаштування в `~/.ajh/config.json`. Перевірка: `npm run config -- ~/.ajh/config.json`.
 4. Запустіть n8n через `~/start-n8n.command`, відкрийте http://localhost:5678 і імпортуйте обидва файли з `workflows/`.
 5. Підключіть облікові дані Google та IMAP, натисніть **Publish** в обох workflow.

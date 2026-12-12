@@ -24,7 +24,7 @@ Out of the box every filter is off: the bot sends every IT vacancy it finds in t
 | `locationCheck` | `false` | `true`: drop vacancies the AI says you cannot take while living in `candidate.livesIn`. |
 | `maxAgeDays` | `14` | Older vacancies are ignored. |
 | `minScore` | `0` | AI score threshold for a card. 50 is a good start once your profile is filled in. |
-| `maxPerRun` | `10` | Vacancies scored per 10-minute run; the rest waits in the queue. |
+| `maxPerRun` | `3` | Vacancies scored per 10-minute run; the rest waits in the queue. 3 keeps round-the-clock scoring (up to 432 calls a day) inside the free Gemini daily limit; raise it once filters make the inflow small. |
 | `maxQueue` | `300` | Queue limit; beyond it the oldest waiting vacancies are dropped. |
 | `timeZone` | `Europe/Kyiv` | Used for dates in the sheet. |
 | `salary.targetUsd` | `0` | Monthly target, used by the AI to say above, within or below. |

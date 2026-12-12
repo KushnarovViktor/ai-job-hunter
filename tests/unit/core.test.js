@@ -39,7 +39,7 @@ test('config: defaults, validation errors, unknown role and market', () => {
   assert.equal(ok.cfg.maxPerRun, 5);
   const open = resolveConfig({}, presets, {});
   assert.deepEqual(open.errors, []);
-  assert.equal(open.cfg.maxPerRun, 10);
+  assert.equal(open.cfg.maxPerRun, 3);
   assert.equal(open.roles.length, Object.keys(presets.roles).length, 'all roles by default');
   assert.deepEqual([open.cfg.minLevel, open.cfg.workFormat, open.cfg.minScore, open.cfg.locationCheck], ['any', 'any', 0, false]);
   const bad = resolveConfig({ market: 'mars', roles: ['wizard'], minLevel: 'god' }, presets, {});

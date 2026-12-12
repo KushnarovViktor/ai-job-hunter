@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.2 (unreleased)
+
+- Onboarding pass as a new user: single install path, Import from File instead of copy and paste, optional steps marked with what is lost without them, "before publishing" checklist, test before publish.
+- Default `maxPerRun` 3: round-the-clock scoring stays inside the free Gemini daily limit.
+- Validator warns when the example candidate is still in the config.
+- Scripts run with bash (Linux often has no zsh).
+
 ## 2.0.1 (2026-12-12)
 
 - Fixes from the first live use: "Product Analytics" titles go to Data Analyst instead of Marketing; salary ranges from AI keep a hyphen ("$115,000-$135,000").

@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # One-time setup on macOS or Linux: keys file, config file, start script.
 set -e
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

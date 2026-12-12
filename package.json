@@ -1,6 +1,6 @@
 {
   "name": "ai-job-hunter",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "Free AI job search bot on n8n: collects IT vacancies, scores them with AI, sends Telegram cards",
   "license": "MIT",

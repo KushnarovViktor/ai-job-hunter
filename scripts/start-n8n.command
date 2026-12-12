@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/bin/bash
 # Starts n8n with keys from ~/.n8n-keys and settings from ~/.ajh/config.json.
 # Keep this Terminal window open while the bot works.
 REPO="${AJH_REPO:-$HOME/ai-job-hunter}"

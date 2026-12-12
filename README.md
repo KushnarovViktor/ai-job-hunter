@@ -43,10 +43,10 @@ Screenshots show example data (Alex Example, Example Company).
 ## Quick start
 
 1. Install Node.js 22 and n8n: `npm install -g n8n`.
-2. Clone this repo to `~/ai-job-hunter` and run `zsh scripts/setup.sh`.
-3. Fill in keys in `~/.n8n-keys` and your settings in `~/.ajh/config.json`. Check them: `npm run config -- ~/.ajh/config.json`.
-4. Start n8n with `~/start-n8n.command`, open http://localhost:5678, import both files from `workflows/`.
-5. Connect the Google and IMAP credentials, press **Publish** on both workflows.
+2. Clone this repo to `~/ai-job-hunter` and run `bash scripts/setup.sh`.
+3. Fill in keys in `~/.n8n-keys` and start n8n with `~/start-n8n.command`.
+4. Open http://localhost:5678 and import both files from `workflows/` (three dots → Import from File).
+5. Put your roles and profile into `~/.ajh/config.json`, test with **Execute workflow**, then **Publish** both workflows.
 
 Full guide: **[docs/setup.md](docs/setup.md)**.
 

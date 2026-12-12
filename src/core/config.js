@@ -11,7 +11,7 @@ const DEFAULTS = {
   workFormat: 'any',           // any | remote
   locationCheck: false,        // true: drop vacancies the AI says you cannot take from candidate.livesIn
   maxAgeDays: 14,
-  maxPerRun: 10,
+  maxPerRun: 3,                // 3 per 10 minutes = up to 432 AI calls a day, inside the Gemini free daily limit
   maxQueue: 300,               // vacancies waiting for AI; the oldest are dropped beyond this
   minScore: 0,
   salary: { targetUsd: 0, floorUsd: 0 },
