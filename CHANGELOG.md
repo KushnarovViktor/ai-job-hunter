@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1 (2026-12-12)
+
+- Fixes from the first live use: "Product Analytics" titles go to Data Analyst instead of Marketing; salary ranges from AI keep a hyphen ("$115,000-$135,000").
+
 ## 2.0.0 (2026-12-12)
 
 Universal template: any IT role, several markets, settings outside the workflows.

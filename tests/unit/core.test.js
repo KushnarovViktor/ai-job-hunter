@@ -117,3 +117,14 @@ test('open defaults: nothing is filtered except role and age', () => {
   const ai = { score: 5, work_format: 'office', location_allowed: 'no' };
   assert.equal(decide({ v: { company: 'X' }, ai, cfg }).send, true);
 });
+
+test('live run fixes: analytics is not marketing, salary ranges keep a hyphen', () => {
+  const { roles } = resolveConfig({}, presets, {});
+  const { matchRole } = require('../../src/core/filters');
+  assert.equal(matchRole({ title: 'Senior Manager, Product Analytics (Growth)' }, roles).id, 'data-analyst');
+  assert.equal(matchRole({ title: 'Growth Marketing Manager' }, roles).id, 'marketing');
+  const { parseResult } = require('../../src/ai/providers');
+  const r = parseResult(JSON.stringify({ score: 10, salary: '$115,000 – $135,000 USD', summary: 'Good role — apply' }));
+  assert.equal(r.salary, '$115,000-$135,000 USD');
+  assert.equal(r.summary, 'Good role, apply');
+});

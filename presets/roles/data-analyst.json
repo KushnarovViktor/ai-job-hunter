@@ -1,7 +1,7 @@
 {
   "id": "data-analyst",
   "label": "Data / BI Analyst",
-  "include": "data analyst|bi analyst|bi developer|product analyst|analytics engineer|аналітик даних",
+  "include": "data analyst|bi analyst|bi developer|product analyst|analytics|analyst \\(data|аналітик даних",
   "exclude": "",
   "dou": [
     "Analyst",

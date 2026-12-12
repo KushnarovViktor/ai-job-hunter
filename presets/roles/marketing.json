@@ -1,8 +1,8 @@
 {
   "id": "marketing",
   "label": "Marketing / SEO / Content",
-  "include": "marketing|marketer|\\bseo\\b|content manager|smm|ppc|growth|маркетолог",
-  "exclude": "",
+  "include": "marketing|marketer|\\bseo\\b|content manager|smm|ppc|growth (marketing|manager|hacker)|маркетолог",
+  "exclude": "analytics|analyst",
   "dou": [
     "Marketing",
     "SEO"

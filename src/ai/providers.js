@@ -43,7 +43,9 @@ function parseResult(text) {
   out.matches = [].concat(o.matches || []).filter(x => typeof x === 'string').slice(0, 2);
   out.gaps = [].concat(o.gaps || []).filter(x => typeof x === 'string').slice(0, 2);
   out.sanctioned_market = o.sanctioned_market === true || o.russia_related === true;
-  for (const k of ['company', 'domain', 'salary', 'experience_required', 'english_required', 'description', 'summary']) out[k] = typeof o[k] === 'string' ? o[k].replace(/\s*[—–]\s*/g, ', ') : '';
+  // Long dashes are not used in output: ranges become "a-b", other dashes become commas
+  const fix = s => s.replace(/(\d[\d,.]*[kK]?)\s*[—–]\s*(?=[$€£]?\d)/g, '$1-').replace(/\s*[—–]\s*/g, ', ');
+  for (const k of ['company', 'domain', 'salary', 'experience_required', 'english_required', 'description', 'summary']) out[k] = typeof o[k] === 'string' ? fix(o[k]) : '';
   return out;
 }
 
