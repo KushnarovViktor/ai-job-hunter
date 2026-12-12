@@ -20,7 +20,8 @@ A free, self-hosted job search assistant for **any IT role**, built on [n8n](htt
 
 ## What is new in 2.0
 
-- **29 role presets** out of the box: QA, QA Automation, Release, Project, Product, Business and Data Analyst, Data and ML engineers, Front-end, Python, Java, .NET, Node.js, PHP, Go, Full-stack, iOS, Android, Flutter / React Native, DevOps, Security, Design, Support, Technical Writer, Scrum Master, Recruiter, Marketing, Sales. Or describe your own role in five lines.
+- **Works out of the box:** with default settings it shows every IT vacancy it finds; you turn on only the filters you need.
+- **29 role presets**: QA, QA Automation, Release, Project, Product, Business and Data Analyst, Data and ML engineers, Front-end, Python, Java, .NET, Node.js, PHP, Go, Full-stack, iOS, Android, Flutter / React Native, DevOps, Security, Design, Support, Technical Writer, Scrum Master, Recruiter, Marketing, Sales. Or describe your own role in five lines.
 - **Markets as presets:** Ukraine (stable), Europe remote and Global remote (preview).
 - **One config file** (`~/.ajh/config.json`) instead of editing Code nodes. Updating the workflows never touches your settings. Validated on start, with a JSON Schema for editor autocomplete.
 - **Interface language** EN, UK or RU in one setting.

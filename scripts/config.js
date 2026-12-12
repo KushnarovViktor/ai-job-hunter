@@ -33,7 +33,7 @@ else if (cmd === 'dotenv') {
   fs.writeFileSync(envFile, lines.filter((l, i, a) => l || i < a.length - 1).join('\n') + '\n');
   console.log('AJH_CONFIG written to .env');
 } else {
-  console.log(`OK: ${market.label}, language ${cfg.language}, roles: ${roles.map(r => r.id).join(', ')}`);
+  console.log(`OK: ${market.label}, language ${cfg.language}, roles: ${raw.roles === undefined || raw.roles === 'all' ? 'all ' + roles.length : roles.map(r => r.id).join(', ')}`);
   console.log(`Remote only: ${cfg.workFormat === 'remote' ? 'yes' : 'no'}, min level ${cfg.minLevel}, min score ${cfg.minScore}, salary floor $${cfg.salary.floorUsd}`);
   if (!cfg.candidate.profile) console.log('Warning: candidate.profile is empty, AI scores will be generic');
   if (Buffer.byteLength(min) > 100000) console.log('Warning: config is over 100 KB, keep CV texts short');

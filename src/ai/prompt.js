@@ -24,15 +24,16 @@ function pageText(html) {
   return clean(s).slice(0, 10000);
 }
 
-function buildPrompt({ v, role, cfg, market, lang, page }) {
+function buildPrompt({ v, role, roles, cfg, market, lang, page }) {
   const target = cfg.salary.targetUsd ? `$${cfg.salary.targetUsd} per month` : 'not stated';
   const where = cfg.candidate.livesIn || market.label;
   return `You are a strict career assistant. Evaluate how well ONE vacancy fits the candidate. Analyze only the main vacancy on the page and ignore "similar jobs", menus and ads.
 
 Candidate profile (ground truth, assume nothing beyond it):
 ${cfg.candidate.profile || '(no profile given: judge by role, level and location only)'}
-Target roles: ${cfg.roles.map(r => (typeof r === 'string' ? r : r.id)).join(', ')}. This vacancy matched the role "${role.label}" (typical skills: ${role.skills}).
+Target roles: ${roles.length > 8 ? 'any IT role' : roles.map(r => r.label).join(', ')}. This vacancy matched the role "${role.label}" (typical skills: ${role.skills}).
 Minimum level: ${cfg.minLevel}. Work format wanted: ${cfg.workFormat === 'remote' ? 'remote only' : 'any'}. Target salary: ${target}.
+If the profile is empty, score how clear, fresh and legitimate the vacancy is, not personal fit.
 The candidate lives in ${where} and can work only from there.
 
 Vacancy title: ${v.title}

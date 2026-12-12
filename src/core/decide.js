@@ -10,7 +10,7 @@ function decide({ v, ai, cfg }) {
   if (format === 'unknown' && v.remote === false) format = 'office';
   // Remote only means remote only: no exception for dream companies (user rule)
   if (cfg.workFormat === 'remote' && (format === 'office' || format === 'hybrid')) return { send: false, reason: 'office', dream };
-  if (ai.location_allowed === 'no') return { send: false, reason: 'location', dream };
+  if (cfg.locationCheck && ai.location_allowed === 'no') return { send: false, reason: 'location', dream };
   if (!dream && ai.score < cfg.minScore) return { send: false, reason: 'score', dream };
   return { send: true, reason: null, dream, format };
 }

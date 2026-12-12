@@ -6,7 +6,7 @@ const fx = f => fs.readFileSync(path.join(__dirname, 'fixtures', f), 'utf8');
 const NOW = Date.parse('2026-12-12T08:00:00Z');
 
 const CONFIG = {
-  language: 'en', market: 'ua', roles: ['qa', 'release-manager'], minLevel: 'middle', workFormat: 'remote', maxPerRun: 5,
+  language: 'en', market: 'ua', roles: ['qa', 'release-manager'], minLevel: 'middle', workFormat: 'remote', locationCheck: true, minScore: 50, maxAgeDays: 7, maxPerRun: 5,
   salary: { targetUsd: 2400, floorUsd: 2000 }, dreamCompanies: ['Globex'], excludeCompanies: ['Kramerica'],
   companyBoards: [{ ats: 'greenhouse', slug: 'acme', company: 'Acme' }, { ats: 'lever', slug: 'acme', company: 'Acme' }],
   candidate: { name: 'Alex Example', profile: 'Manual QA Engineer, 4 years.', livesIn: 'Ukraine',

@@ -4,12 +4,17 @@ const { strip } = require('../core/text');
 
 const search = {
   id: 'linkedin-search', label: 'LinkedIn', everyMinutes: 120, silenceHours: 24,
-  buildRequests({ roles, market }) {
+  buildRequests({ cfg, roles, market }) {
     if (!market.linkedin) return [];
-    return roles.map(r => ({
-      url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=' + encodeURIComponent(r.linkedin) +
-        `&geoId=${market.linkedin.geoId}&f_WT=2&f_TPR=r86400&sortBy=DD&start=0`,
-      meta: { roleId: r.id }
+    // Up to 5 roles per request with OR, so "all roles" stays at a handful of requests
+    const groups = [];
+    for (let i = 0; i < roles.length; i += 5) groups.push(roles.slice(i, i + 5));
+    const remote = cfg.workFormat === 'remote' ? '&f_WT=2' : '';
+    return groups.map(g => ({
+      url: 'https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?keywords=' +
+        encodeURIComponent(g.map(r => (g.length > 1 ? `"${r.linkedin}"` : r.linkedin)).join(' OR ')) +
+        `&geoId=${market.linkedin.geoId}${remote}&f_TPR=r86400&sortBy=DD&start=0`,
+      meta: { roleId: g.length === 1 ? g[0].id : null }
     }));
   },
   // LinkedIn pads guest results with unrelated jobs and ignores f_WT: role and format are decided downstream

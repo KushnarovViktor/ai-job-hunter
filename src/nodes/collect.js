@@ -48,6 +48,9 @@ function run(n8n) {
   for (const v of batch) if (v.retry) store.retry[v.id].last = now;
   // Overflow is not lost: it goes to the retry queue and is picked up by the next runs
   for (const v of fresh.slice(Math.max(0, cfg.maxPerRun - retries.length))) if (!batch.includes(v)) store.retry[v.id] = { first: now, last: 0, v };
+  // Bounded queue: with many roles the inflow can exceed AI capacity, so the oldest waiting ones go first
+  const waiting = Object.values(store.retry).sort((a, b) => a.first - b.first);
+  for (const r of waiting.slice(0, Math.max(0, waiting.length - cfg.maxQueue))) { delete store.retry[r.v.id]; memory.count(store, 'drop:queue', 1, now); }
   memory.count(store, 'fresh', fresh.length, now);
   return batch.map(v => ({ json: { v } }));
 }

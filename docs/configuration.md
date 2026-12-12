@@ -10,18 +10,22 @@ node ~/ai-job-hunter/scripts/config.js validate     # checks the file and prints
 
 then restart n8n (close the Terminal window, double-click `~/start-n8n.command`). Editors like VS Code autocomplete fields thanks to `config/config.schema.json`.
 
+Out of the box every filter is off: the bot sends every IT vacancy it finds in the market, for all 29 roles, scored by AI but not filtered by score. Turn on only the filters you need. A ready strict example (remote QA in Ukraine): [config/examples/qa-remote-ukraine.json](../config/examples/qa-remote-ukraine.json).
+
 ## Main settings
 
 | Field | Default | Meaning |
 |---|---|---|
 | `language` | `en` | Telegram interface and AI notes: `en`, `uk`, `ru`. Letters and CVs are always in English. |
 | `market` | `ua` | `ua`, `eu-remote` (preview), `global-remote` (preview). Decides sources, currencies and location rules. |
-| `roles` | `["qa"]` | One or more role ids (`npm run roles` lists them) or custom roles, see below. |
-| `minLevel` | `middle` | Drops titles below it: `junior` drops trainee and intern, `middle` also junior, `senior` also middle. `any` keeps all. |
-| `workFormat` | `remote` | `remote`: office and hybrid are never shown, dream companies included. `any`: show all. |
-| `maxAgeDays` | `7` | Older vacancies are ignored. |
-| `minScore` | `50` | AI score threshold for a card. |
+| `roles` | `"all"` | `"all"` or a list of role ids (`npm run roles` lists them) and custom roles, see below. |
+| `minLevel` | `any` | Drops titles below it: `junior` drops trainee and intern, `middle` also junior, `senior` also middle. `any` keeps all. |
+| `workFormat` | `any` | `remote`: office and hybrid are never shown, dream companies included. `any`: show all. |
+| `locationCheck` | `false` | `true`: drop vacancies the AI says you cannot take while living in `candidate.livesIn`. |
+| `maxAgeDays` | `14` | Older vacancies are ignored. |
+| `minScore` | `0` | AI score threshold for a card. 50 is a good start once your profile is filled in. |
 | `maxPerRun` | `10` | Vacancies scored per 10-minute run; the rest waits in the queue. |
+| `maxQueue` | `300` | Queue limit; beyond it the oldest waiting vacancies are dropped. |
 | `timeZone` | `Europe/Kyiv` | Used for dates in the sheet. |
 | `salary.targetUsd` | `0` | Monthly target, used by the AI to say above, within or below. |
 | `salary.floorUsd` | `0` | If a stated salary maximum is below this, the vacancy is dropped. Salaries in UAH, EUR, PLN are converted. |
@@ -46,7 +50,7 @@ then restart n8n (close the Terminal window, double-click `~/start-n8n.command`)
 
 ## Roles
 
-Built-in presets: `npm run roles`. A custom role:
+Built-in presets: `npm run roles`. With `"all"` the bot watches every preset; LinkedIn queries are grouped five roles per request and remote boards are read without a query, so the number of requests stays small. A custom role:
 
 ```json
 "roles": ["qa", { "id": "game-qa", "label": "Game QA", "include": "game|games|gaming", "exclude": "designer",

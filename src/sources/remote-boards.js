@@ -7,6 +7,11 @@ module.exports = {
   id: 'remote-boards', label: 'Remote boards', everyMinutes: 180, silenceHours: 48,
   buildRequests({ roles, market }) {
     const country = market.himalayasCountry ? '&country=' + encodeURIComponent(market.himalayasCountry) : '';
+    // Many roles: take the latest jobs without a query; role matching by title happens downstream anyway
+    if (roles.length > 5) return [
+      { url: `https://himalayas.app/jobs/api/search?sort=recent${country}`, meta: { board: 'himalayas' } },
+      { url: 'https://jobicy.com/api/v2/remote-jobs?count=100', meta: { board: 'jobicy' } }
+    ];
     return roles.flatMap(r => [
       { url: `https://himalayas.app/jobs/api/search?q=${encodeURIComponent(r.linkedin)}${country}&sort=recent`, meta: { board: 'himalayas' } },
       { url: `https://jobicy.com/api/v2/remote-jobs?count=50&tag=${encodeURIComponent(r.linkedin)}`, meta: { board: 'jobicy' } }

@@ -4,6 +4,9 @@
 
 Universal template: any IT role, several markets, settings outside the workflows.
 
+- Open defaults: all roles, no level, format, score or location filters until you turn them on (ADR 8). Strict example in `config/examples/qa-remote-ukraine.json`.
+- Bounded queue (`maxQueue`), batched LinkedIn requests for many roles.
+
 - 29 role presets and custom roles; market presets `ua` (stable), `eu-remote` and `global-remote` (preview).
 - One config file `~/.ajh/config.json`, validated on start, JSON Schema for autocomplete, `scripts/config.js`.
 - Interface in English, Ukrainian or Russian.

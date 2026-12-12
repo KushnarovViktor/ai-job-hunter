@@ -1,16 +1,19 @@
 'use strict';
 // Resolves the user config (from env AJH_CONFIG) against presets, validates it and fills defaults.
 // Output is a plain object every other module can rely on without null checks.
+// Defaults are OPEN: out of the box the bot shows every IT vacancy it finds. Each filter is opt-in (ADR 8).
 
 const DEFAULTS = {
   language: 'en',
   market: 'ua',
-  roles: ['qa'],
-  minLevel: 'middle',          // junior | middle | senior: drops titles below this level
-  workFormat: 'remote',        // remote | any
-  maxAgeDays: 7,
+  roles: 'all',                // 'all' = every role preset, or a list of role ids / custom roles
+  minLevel: 'any',             // any | junior | middle | senior: drops titles below this level
+  workFormat: 'any',           // any | remote
+  locationCheck: false,        // true: drop vacancies the AI says you cannot take from candidate.livesIn
+  maxAgeDays: 14,
   maxPerRun: 10,
-  minScore: 50,
+  maxQueue: 300,               // vacancies waiting for AI; the oldest are dropped beyond this
+  minScore: 0,
   salary: { targetUsd: 0, floorUsd: 0 },
   dreamCompanies: [],
   excludeCompanies: [],
@@ -42,7 +45,8 @@ function resolveConfig(raw, presets, env = {}) {
   const market = presets.markets[cfg.market];
   if (!market) errors.push(`Unknown market "${cfg.market}". Known: ${Object.keys(presets.markets).join(', ')}`);
   const roles = [];
-  for (const id of [].concat(cfg.roles)) {
+  const wanted = cfg.roles === 'all' ? Object.keys(presets.roles) : [].concat(cfg.roles);
+  for (const id of wanted) {
     if (typeof id === 'object' && id) { // custom role inline
       if (!id.id || !id.include) errors.push('Custom role needs id and include'); else roles.push(id);
       continue;

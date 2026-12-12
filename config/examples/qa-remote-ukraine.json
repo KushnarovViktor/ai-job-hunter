@@ -1,0 +1,126 @@
+{
+  "$schema": "../config.schema.json",
+  "language": "en",
+  "market": "ua",
+  "roles": [
+    "qa",
+    "release-manager"
+  ],
+  "minLevel": "middle",
+  "workFormat": "remote",
+  "maxAgeDays": 7,
+  "minScore": 50,
+  "maxPerRun": 10,
+  "timeZone": "Europe/Kyiv",
+  "salary": {
+    "targetUsd": 2400,
+    "floorUsd": 2000
+  },
+  "dreamCompanies": [
+    "Grammarly",
+    "MacPaw",
+    "Readdle",
+    "monobank"
+  ],
+  "excludeCompanies": [],
+  "excludeTitleWords": [
+    "embedded",
+    "hardware",
+    "field test"
+  ],
+  "sources": {
+    "jooble": {
+      "everyMinutes": 720
+    }
+  },
+  "telegramChannels": [],
+  "extraFeeds": [],
+  "companyBoards": [
+    {
+      "ats": "greenhouse",
+      "slug": "grammarly",
+      "company": "Grammarly"
+    },
+    {
+      "ats": "greenhouse_eu",
+      "slug": "readdle",
+      "company": "Readdle"
+    },
+    {
+      "ats": "lever",
+      "slug": "kyivstar",
+      "company": "Kyivstar.Tech"
+    },
+    {
+      "ats": "teamtailor",
+      "slug": "solidgate",
+      "company": "Solidgate"
+    }
+  ],
+  "ai": {
+    "providers": [
+      "gemini",
+      "groq"
+    ],
+    "models": {}
+  },
+  "candidate": {
+    "name": "Alex Example",
+    "livesIn": "Ukraine",
+    "location": "Kyiv, Ukraine · Remote",
+    "email": "alex.example@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/alex-example/",
+    "telegram": "alex_example",
+    "phone": "+380 00 000 0000",
+    "availability": "remote from Ukraine, can start 2 weeks after an offer",
+    "profile": "Manual QA Engineer, 4 years in QA, eCommerce and EdTech. Web and mobile testing (iOS, Android), REST API testing in Postman, SQL (PostgreSQL), Jira, TestRail. Reported 300+ defects, wrote 400+ test cases. English Upper-Intermediate. No test automation code. No people management.",
+    "ndaRule": "",
+    "ndaWords": [],
+    "letterFacts": "4 years in QA, 300+ defects reported, 400+ test cases written, web and mobile testing, API testing in Postman, SQL",
+    "headlineRoles": "QA Engineer, Manual QA Engineer",
+    "education": "Example University, Computer Science, 2016 to 2020",
+    "languages": "Ukrainian: Native · English: Upper-Intermediate",
+    "base": {
+      "default": {
+        "headline": "Manual QA Engineer · Web & Mobile",
+        "summary": [
+          "Manual QA Engineer with 4 years of experience testing web and mobile products in eCommerce and EdTech. Reported 300+ defects and wrote 400+ test cases from scratch. Hands-on with REST API testing in Postman and SQL.",
+          "Works closely with developers and product managers across the SDLC. English: Upper-Intermediate."
+        ],
+        "jobs": [
+          {
+            "title": "QA Engineer",
+            "company": "Example Shop",
+            "domain": "eCommerce",
+            "dates": "Jan 2023 to Present · Remote",
+            "bullets": [
+              "Tested web and mobile applications: functional, regression, smoke and exploratory testing.",
+              "Wrote and maintained 400+ test cases and checklists.",
+              "Validated data with SQL and tested REST APIs in Postman."
+            ]
+          },
+          {
+            "title": "QA Engineer",
+            "company": "Example Learning",
+            "domain": "EdTech",
+            "dates": "Mar 2021 to Dec 2022 · Remote",
+            "bullets": [
+              "Tested an LMS platform and reported defects with clear reproduction steps."
+            ]
+          }
+        ],
+        "skills": [
+          [
+            "Testing",
+            "functional, regression, smoke, exploratory, mobile, cross-browser testing; SDLC, Agile."
+          ],
+          [
+            "Tools",
+            "Postman, SQL (PostgreSQL), Chrome DevTools, Jira, Confluence, TestRail."
+          ]
+        ]
+      }
+    }
+  },
+  "locationCheck": true
+}

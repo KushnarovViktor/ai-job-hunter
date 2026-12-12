@@ -63,7 +63,7 @@ test('remote boards and Jooble', () => {
   assert.equal(h[0].remote, true);
   assert.match(h[0].salaryText, /\$36000-48000 per year/);
   const j = parse('jooble', fx('jooble.json'));
-  assert.deepEqual(j.map(x => x.remote), [true, false]);
+  assert.deepEqual(j.map(x => x.remote), [true, null]);
 });
 
 test('broken responses never throw', () => {
@@ -71,4 +71,14 @@ test('broken responses never throw', () => {
     const meta = { channel: 'x', ats: 'lever', board: 'jobicy' };
     for (const bad of ['', '<html>blocked</html>', '{"error":1}', null]) assert.doesNotThrow(() => a.parse(bad, { meta }, ctx), a.id);
   }
+});
+
+test('all roles: requests stay bounded (LinkedIn OR groups, unfiltered remote boards)', () => {
+  const all = resolveConfig({ roles: 'all' }, presets, {});
+  assert.equal(all.roles.length, Object.keys(presets.roles).length);
+  const li = byId['linkedin-search'].buildRequests(all);
+  assert.equal(li.length, Math.ceil(all.roles.length / 5));
+  assert.match(decodeURIComponent(li[0].url), /" OR "/);
+  assert.ok(!li[0].url.includes('f_WT'), 'no remote filter unless asked');
+  assert.equal(byId['remote-boards'].buildRequests(all).length, 2);
 });

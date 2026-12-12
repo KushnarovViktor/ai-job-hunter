@@ -37,7 +37,11 @@ test('config: defaults, validation errors, unknown role and market', () => {
   const ok = ctx();
   assert.deepEqual(ok.errors, []);
   assert.equal(ok.cfg.maxPerRun, 5);
-  assert.equal(resolveConfig({}, presets, {}).cfg.maxPerRun, 10);
+  const open = resolveConfig({}, presets, {});
+  assert.deepEqual(open.errors, []);
+  assert.equal(open.cfg.maxPerRun, 10);
+  assert.equal(open.roles.length, Object.keys(presets.roles).length, 'all roles by default');
+  assert.deepEqual([open.cfg.minLevel, open.cfg.workFormat, open.cfg.minScore, open.cfg.locationCheck], ['any', 'any', 0, false]);
   const bad = resolveConfig({ market: 'mars', roles: ['wizard'], minLevel: 'god' }, presets, {});
   assert.equal(bad.errors.length, 4);
   assert.match(resolveConfig('{oops', presets, {}).errors[0], /not valid JSON/);
@@ -103,4 +107,13 @@ test('i18n: every language has every key', () => {
   for (const l of LANGS) assert.deepEqual(keys(i18n(l).dict), base, l);
   assert.equal(i18n('uk').t('silenceLine', { src: 'DOU', h: 30 }), 'DOU: 30 год без вакансій');
   assert.equal(i18n('xx').t('apply'), 'apply');
+});
+
+test('open defaults: nothing is filtered except role and age', () => {
+  const { cfg, roles, market } = resolveConfig({}, presets, {});
+  const f = p => ruleFilter(makeVacancy({ source: 't', url: 'https://a.b/1', ...p }, { now: NOW, rates }), { cfg, roles, market, now: NOW }).reason;
+  assert.equal(f({ title: 'Junior Python Developer', remote: false, description: '$500' }), null);
+  assert.equal(f({ title: 'Office Manager' }), 'role');
+  const ai = { score: 5, work_format: 'office', location_allowed: 'no' };
+  assert.equal(decide({ v: { company: 'X' }, ai, cfg }).send, true);
 });

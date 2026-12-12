@@ -14,7 +14,7 @@ function build(n8n) {
     const v = src[i].json.v;
     const role = ctx.roles.find(r => r.id === v.roleId) || ctx.roles[0];
     const page = typeof it.json.data === 'string' ? pageText(it.json.data) : '';
-    const prompt = buildPrompt({ v, role, cfg: ctx.cfg, market: ctx.market, lang: ctx.aiLanguage, page });
+    const prompt = buildPrompt({ v, role, roles: ctx.roles, cfg: ctx.cfg, market: ctx.market, lang: ctx.aiLanguage, page });
     const first = chain.length ? providers.request(chain[0], prompt, ctx.cfg) : null;
     return { json: { v, prompt, chain, step: 0, ai: first || { provider: 'none', url: 'https://invalid.localhost/', body: {} } } };
   });
