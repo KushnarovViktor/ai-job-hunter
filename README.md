@@ -24,6 +24,20 @@ DOU · Djinni · Jooble · Telegram channels · LinkedIn alerts · LinkedIn sear
 
 The Telegram interface is in Russian; cover letters and CVs are generated in English.
 
+## Screenshots
+
+| Vacancy card | Cover letter | Tailored CV |
+|---|---|---|
+| ![Card](docs/images/card.png) | ![Letter](docs/images/letter.png) | ![CV reply](docs/images/cv.png) |
+
+<details><summary>Generated CV PDF</summary>
+
+![CV PDF](docs/images/cv-pdf.png)
+
+</details>
+
+Screenshots show example data (Alex Example, Example Company).
+
 ## Features
 
 - **Sources:** DOU and Djinni RSS (QA and PM), Jooble API, public Telegram channels, LinkedIn job alert emails (IMAP), LinkedIn public search, company career pages via Lever, Greenhouse, Recruitee, Teamtailor, SmartRecruiters, Breezy, plus Himalayas and Jobicy.

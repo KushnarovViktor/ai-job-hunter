@@ -10,6 +10,20 @@
 
 Інтерфейс бота в Telegram російською; листи та резюме англійською.
 
+## Скріншоти
+
+| Картка вакансії | Супровідний лист | Резюме під вакансію |
+|---|---|---|
+| ![Картка](docs/images/card.png) | ![Лист](docs/images/letter.png) | ![Резюме](docs/images/cv.png) |
+
+<details><summary>Згенероване резюме PDF</summary>
+
+![Резюме PDF](docs/images/cv-pdf.png)
+
+</details>
+
+На скріншотах приклад даних (Alex Example, Example Company).
+
 ## Можливості
 
 - **Джерела:** RSS DOU і Djinni, Jooble API, публічні Telegram-канали, листи-алерти LinkedIn (IMAP), публічний пошук LinkedIn, сторінки вакансій компаній (Lever, Greenhouse, Recruitee, Teamtailor, SmartRecruiters, Breezy), Himalayas, Jobicy.
