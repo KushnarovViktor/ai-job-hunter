@@ -1,5 +1,7 @@
 # Configuration
 
+The easiest way to change settings is the panel: `cd ~/ai-job-hunter && npm run ui`. It edits the same file described below.
+
 All settings live in `~/.ajh/config.json` (created by `scripts/setup.sh` from [config.example.json](../config/config.example.json)). Keys live separately in `~/.n8n-keys`.
 
 After editing:
@@ -20,7 +22,9 @@ Out of the box every filter is off: the bot sends every IT vacancy it finds in t
 | `market` | `ua` | `ua`, `eu-remote` (preview), `global-remote` (preview). Decides sources, currencies and location rules. |
 | `roles` | `"all"` | `"all"` or a list of role ids (`npm run roles` lists them) and custom roles, see below. |
 | `minLevel` | `any` | Drops titles below it: `junior` drops trainee and intern, `middle` also junior, `senior` also middle. `any` keeps all. |
-| `workFormat` | `any` | `remote`: office and hybrid are never shown, dream companies included. `any`: show all. |
+| `workFormats` | all three | Any of `remote`, `hybrid`, `office`. Formats not listed are never shown, dream companies included. (`"workFormat": "remote"` still works as a shorthand.) |
+| `domains` | `[]` | Show only these product domains (Fintech, iGaming, EdTech...). Vacancies whose domain AI cannot tell still pass. |
+| `excludeDomains` | `[]` | Never show these domains. |
 | `locationCheck` | `false` | `true`: drop vacancies the AI says you cannot take while living in `candidate.livesIn`. |
 | `maxAgeDays` | `14` | Older vacancies are ignored. |
 | `minScore` | `0` | AI score threshold for a card. 50 is a good start once your profile is filled in. |

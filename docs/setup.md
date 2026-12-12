@@ -110,7 +110,17 @@ Do this twice, once for `job-hunter.json` and once for `telegram-buttons.json`:
 
 ## 10. Your settings: do this before publishing
 
-Out of the box the bot shows **every** IT vacancy for all 29 roles, scored against an example candidate. Before publishing:
+Out of the box the bot shows **every** IT vacancy for all 29 roles, scored against an example candidate. Before publishing, set your own.
+
+**Easiest: the settings panel.** In a new Terminal window:
+
+```
+cd ~/ai-job-hunter && npm run ui
+```
+
+The browser opens a page with sections for roles, filters, domains, companies, sources, AI, your profile, base CV and keys. Save, then restart n8n (step 4). The panel works only on your computer and only through the link it prints.
+
+**Or edit the file by hand:**
 
 1. Open the settings: `open -e ~/.ajh/config.json` (Mac) or any text editor.
 2. Set `roles` to your roles, for example `["qa", "release-manager"]`. The list: `node ~/ai-job-hunter/scripts/config.js roles`.

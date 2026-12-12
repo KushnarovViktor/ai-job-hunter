@@ -23,7 +23,9 @@ function ruleFilter(v, ctx) {
   if (cfg.excludeTitleRe && cfg.excludeTitleRe.test(v.title)) return { reason: 'title', role };
   if (now - v.postedAt > cfg.maxAgeDays * 864e5) return { reason: 'age', role };
   if (v.salary && v.salary.maxUsd && v.salary.maxUsd < cfg.salary.floorUsd) return { reason: 'salary', role };
-  if (cfg.workFormat === 'remote' && v.remote === false) return { reason: 'office', role };
+  const formats = cfg.workFormats || ['remote', 'hybrid', 'office'];
+  if (v.remote === false && !formats.includes('office') && !formats.includes('hybrid')) return { reason: 'office', role };
+  if (v.remote === true && !formats.includes('remote')) return { reason: 'format', role };
   if (cfg.excludeCompanyRe && v.company && cfg.excludeCompanyRe.test(v.company)) return { reason: 'company', role };
   if (cfg.workFormat === 'remote' && v.remote === null && market.officeTitleRe && market.officeTitleRe.test(v.title)) return { reason: 'office', role };
   return { reason: null, role };

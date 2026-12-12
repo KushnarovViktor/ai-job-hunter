@@ -14,5 +14,6 @@
     "Data Science"
   ],
   "linkedin": "machine learning engineer",
-  "skills": "Python, PyTorch or TensorFlow, ML pipelines, LLMs, statistics, MLOps"
+  "skills": "Python, PyTorch or TensorFlow, ML pipelines, LLMs, statistics, MLOps",
+  "group": "data"
 }

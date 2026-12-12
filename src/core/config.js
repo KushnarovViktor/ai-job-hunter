@@ -8,7 +8,10 @@ const DEFAULTS = {
   market: 'ua',
   roles: 'all',                // 'all' = every role preset, or a list of role ids / custom roles
   minLevel: 'any',             // any | junior | middle | senior: drops titles below this level
-  workFormat: 'any',           // any | remote
+  workFormat: 'any',           // shorthand: any | remote (kept for older configs)
+  workFormats: null,           // any of 'remote', 'hybrid', 'office'; overrides workFormat when set
+  domains: [],                 // only these domains (empty = all); vacancies with unknown domain still pass
+  excludeDomains: [],          // never these domains
   locationCheck: false,        // true: drop vacancies the AI says you cannot take from candidate.livesIn
   maxAgeDays: 14,
   maxPerRun: 3,                // 3 per 10 minutes = up to 432 AI calls a day, inside the Gemini free daily limit
@@ -57,6 +60,13 @@ function resolveConfig(raw, presets, env = {}) {
   if (!roles.length) errors.push('No valid roles configured');
   if (!['junior', 'middle', 'senior', 'any'].includes(cfg.minLevel)) errors.push('minLevel must be junior, middle, senior or any');
   if (!['remote', 'any'].includes(cfg.workFormat)) errors.push('workFormat must be remote or any');
+  const FORMATS = ['remote', 'hybrid', 'office'];
+  cfg.workFormats = Array.isArray(cfg.workFormats) ? cfg.workFormats : cfg.workFormat === 'remote' ? ['remote'] : FORMATS.slice();
+  if (!cfg.workFormats.length || cfg.workFormats.some(f => !FORMATS.includes(f))) errors.push('workFormats must list remote, hybrid and/or office');
+  cfg.workFormat = cfg.workFormats.length === 1 && cfg.workFormats[0] === 'remote' ? 'remote' : 'any';
+  const domRe = list => (list.length ? new RegExp(list.map(escRe).join('|'), 'i') : null);
+  cfg.domainsRe = domRe(cfg.domains);
+  cfg.excludeDomainsRe = domRe(cfg.excludeDomains);
   cfg.excludeTitleRe = cfg.excludeTitleWords.length ? new RegExp(cfg.excludeTitleWords.map(escRe).join('|'), 'i') : null;
   cfg.excludeCompanyRe = cfg.excludeCompanies.length ? new RegExp(`^(${cfg.excludeCompanies.map(escRe).join('|')})$`, 'i') : null;
   cfg.dreamRe = cfg.dreamCompanies.length ? new RegExp(`\\b(${cfg.dreamCompanies.map(escRe).join('|')})\\b`, 'i') : null;

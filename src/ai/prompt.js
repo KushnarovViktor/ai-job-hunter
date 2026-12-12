@@ -1,6 +1,8 @@
 'use strict';
 // Scoring prompt. Bump PROMPT_VERSION on any change: it is stored with each result for comparisons.
-const PROMPT_VERSION = 'score-2.0';
+const PROMPT_VERSION = 'score-2.1';
+// Shared list: the settings UI offers the same names, so domain filters match AI answers
+const DOMAINS = ['Fintech', 'Banking', 'Crypto', 'iGaming', 'Gaming', 'eCommerce', 'Marketplace', 'Retail', 'EdTech', 'HealthTech', 'SaaS', 'AI/ML', 'Cybersecurity', 'Telecom', 'Media', 'AdTech', 'MarTech', 'Travel', 'Logistics', 'Automotive', 'GovTech', 'HRTech', 'PropTech', 'Outsourcing'];
 
 function pageText(html) {
   const clean = s => String(s || '').replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
@@ -32,7 +34,7 @@ function buildPrompt({ v, role, roles, cfg, market, lang, page }) {
 Candidate profile (ground truth, assume nothing beyond it):
 ${cfg.candidate.profile || '(no profile given: judge by role, level and location only)'}
 Target roles: ${roles.length > 8 ? 'any IT role' : roles.map(r => r.label).join(', ')}. This vacancy matched the role "${role.label}" (typical skills: ${role.skills}).
-Minimum level: ${cfg.minLevel}. Work format wanted: ${cfg.workFormat === 'remote' ? 'remote only' : 'any'}. Target salary: ${target}.
+Minimum level: ${cfg.minLevel}. Work formats wanted: ${(cfg.workFormats || ['remote', 'hybrid', 'office']).join(', ')}. Target salary: ${target}.
 If the profile is empty, score how clear, fresh and legitimate the vacancy is, not personal fit.
 The candidate lives in ${where} and can work only from there.
 
@@ -49,7 +51,7 @@ Return JSON only:
  "score": integer 0-100, realistic chance and fit for this candidate,
  "verdict": "apply" | "maybe" | "skip",
  "company": string or "",
- "domain": short English domain like "Fintech", "iGaming", "eCommerce", "EdTech", "SaaS", or "",
+ "domain": the product domain, one of: ${DOMAINS.join(", ")}; or another short English name if none fits; "" if unclear,
  "work_format": "remote" | "hybrid" | "office" | "unknown",
  "location_allowed": "yes" | "no" | "unknown" (can a person living in ${where} take this job without relocation, foreign residency or a foreign work permit?),
  "salary": salary as written or "",
@@ -66,4 +68,4 @@ Return JSON only:
 }`;
 }
 
-module.exports = { buildPrompt, pageText, PROMPT_VERSION };
+module.exports = { buildPrompt, pageText, PROMPT_VERSION, DOMAINS };

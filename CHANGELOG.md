@@ -1,6 +1,11 @@
 # Changelog
 
-## 2.0.2 (unreleased)
+## 2.1.0 (unreleased)
+
+- Settings panel: `npm run ui` opens a local page to set roles, work formats, domains, filters, companies, sources, AI, profile, base CV and keys, in English, Ukrainian or Russian, with live validation, a summary of what the bot will do, and key tests (ADR 9).
+- Work formats as any combination of remote, hybrid and office (`workFormats`).
+- Domain filters: `domains` (only these) and `excludeDomains`; AI picks from the same domain list.
+- Role presets carry a group for the panel.
 
 - Onboarding pass as a new user: single install path, Import from File instead of copy and paste, optional steps marked with what is lost without them, "before publishing" checklist, test before publish.
 - Default `maxPerRun` 3: round-the-clock scoring stays inside the free Gemini daily limit.

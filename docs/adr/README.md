@@ -10,3 +10,4 @@
 | [6](0006-state-and-retry.md) | State in workflow static data, with a retry queue |
 | [7](0007-language-neutral-card.md) | Language-neutral card layout |
 | [8](0008-open-defaults.md) | Open defaults, filters are opt-in |
+| [9](0009-local-settings-panel.md) | Local settings panel |

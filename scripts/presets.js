@@ -25,7 +25,7 @@ function schema(p) {
       roles: { anyOf: [{ const: 'all' }, { type: 'array', minItems: 1, items: { anyOf: [{ enum: Object.keys(p.roles) },
         { type: 'object', required: ['id', 'label', 'include'], properties: { id: str, label: str, include: str, exclude: str, dou: strs, djinni: strs, linkedin: str, skills: str } }] } }] },
       minLevel: { enum: ['junior', 'middle', 'senior', 'any'] },
-      workFormat: { enum: ['any', 'remote'] }, locationCheck: { type: 'boolean' }, maxQueue: { type: 'integer', minimum: 10 },
+      workFormat: { enum: ['any', 'remote'] }, workFormats: { type: 'array', items: { enum: ['remote', 'hybrid', 'office'] } }, domains: strs, excludeDomains: strs, locationCheck: { type: 'boolean' }, maxQueue: { type: 'integer', minimum: 10 },
       maxAgeDays: { type: 'integer', minimum: 1 }, minScore: { type: 'integer', minimum: 0, maximum: 100 }, maxPerRun: { type: 'integer', minimum: 1, maximum: 30 },
       timeZone: str,
       salary: { type: 'object', properties: { targetUsd: { type: 'number' }, floorUsd: { type: 'number' } } },
@@ -36,7 +36,7 @@ function schema(p) {
       companyBoards: { type: 'array', items: { type: 'object', required: ['ats', 'slug'], properties: {
         ats: { enum: ['lever', 'greenhouse', 'greenhouse_eu', 'ashby', 'workable', 'recruitee', 'teamtailor', 'smartrecruiters', 'breezy'] }, slug: str, company: str } } },
       ai: { type: 'object', properties: { providers: { type: 'array', items: { enum: ['gemini', 'groq', 'openai'] } }, models: { type: 'object', additionalProperties: str } } },
-      candidate: { type: 'object', properties: { name: str, livesIn: str, profile: str, ndaRule: str, ndaWords: strs, base: { type: 'object' } } }
+      candidate: { type: 'object' }
     },
     additionalProperties: false
   };

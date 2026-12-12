@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Job Hunter · Settings</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎯%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #16181d; --muted: #646b78; --line: #e3e6eb;
+  --accent: #3b5bdb; --accent-soft: #e8edff; --ok: #1f9d55; --ok-soft: #e3f6ea; --bad: #d64545; --bad-soft: #fde8e8;
+  --warn: #b7791f; --warn-soft: #fdf3e1; --radius: 12px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0f1115; --panel: #171a21; --text: #e8eaee; --muted: #9aa3b2; --line: #272c36;
+    --accent: #7c93ff; --accent-soft: #1f2640; --ok: #4cc38a; --ok-soft: #13291f; --bad: #ff6b6b; --bad-soft: #3a1717;
+    --warn: #f0b24b; --warn-soft: #33270f; --shadow: none; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; background: var(--bg); color: var(--text); }
+header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header .logo { font-weight: 700; font-size: 17px; }
+header .logo span { color: var(--muted); font-weight: 500; }
+header .grow { flex: 1; }
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; gap: 24px; max-width: 1360px; margin: 0 auto; padding: 24px 24px 120px; }
+nav { position: sticky; top: 76px; align-self: start; display: flex; flex-direction: column; gap: 2px; }
+nav button { all: unset; cursor: pointer; padding: 9px 12px; border-radius: 8px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+nav button:hover { background: var(--accent-soft); color: var(--text); }
+nav button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+nav .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+main { min-width: 0; }
+aside { position: sticky; top: 76px; align-self: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; margin-bottom: 16px; }
+.card h2 { margin: 0 0 4px; font-size: 18px; }
+.card h3 { margin: 18px 0 8px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.card p.lead { margin: 0 0 16px; color: var(--muted); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; margin-bottom: 14px; }
+label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 13px; }
+label.field small, .hint { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+input[type=text], input[type=number], input[type=password], input[type=email], input[type=url], select, textarea {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; }
+textarea { min-height: 90px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.seg { display: inline-flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 7px; color: var(--muted); font-weight: 500; }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: var(--shadow); font-weight: 600; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { all: unset; cursor: pointer; padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 14px; user-select: none; }
+.pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pill.only { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.pill.never { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); text-decoration: line-through; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.tile { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+.tile .box { width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--line); flex: none; display: grid; place-items: center; font-size: 12px; color: #fff; }
+.tile.on { border-color: var(--accent); background: var(--accent-soft); }
+.tile.on .box { background: var(--accent); border-color: var(--accent); }
+.tile.dim { opacity: .55; }
+.switch { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 6px 0; }
+.switch input { display: none; }
+.switch .track { width: 40px; height: 22px; border-radius: 999px; background: var(--line); position: relative; flex: none; transition: .15s; }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: .15s; }
+.switch input:checked + .track { background: var(--accent); }
+.switch input:checked + .track::after { left: 21px; }
+.switch b { font-weight: 600; } .switch small { display: block; color: var(--muted); }
+.range { display: flex; align-items: center; gap: 12px; } .range input { flex: 1; accent-color: var(--accent); } .range output { min-width: 48px; text-align: right; font-weight: 700; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 6px; background: var(--bg); }
+.tags span { display: inline-flex; gap: 6px; align-items: center; padding: 3px 6px 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 13.5px; }
+.tags span button { all: unset; cursor: pointer; padding: 0 4px; font-weight: 700; opacity: .7; }
+.tags input { border: 0; background: transparent; flex: 1; min-width: 140px; padding: 4px; outline: none; }
+.btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 9px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn.ghost { border-color: transparent; color: var(--muted); }
+.btn:disabled, .btn[aria-disabled=true] { opacity: .5; pointer-events: none; }
+table { width: 100%; border-collapse: collapse; } td, th { padding: 6px; text-align: left; vertical-align: top; } th { font-size: 12px; color: var(--muted); font-weight: 600; }
+.source { display: grid; grid-template-columns: 1fr 160px auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.source:last-child { border-bottom: 0; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
+.status.ok { background: var(--ok-soft); color: var(--ok); } .status.bad { background: var(--bad-soft); color: var(--bad); } .status.warn { background: var(--warn-soft); color: var(--warn); }
+.summary h2 { font-size: 15px; margin: 0 0 10px; }
+.summary ul { margin: 0; padding-left: 18px; color: var(--muted); } .summary li { margin: 5px 0; } .summary li b { color: var(--text); }
+.alert { border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 13.5px; }
+.alert.warn { background: var(--warn-soft); color: var(--warn); } .alert.bad { background: var(--bad-soft); color: var(--bad); } .alert.ok { background: var(--ok-soft); color: var(--ok); }
+.savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; display: flex; gap: 14px; align-items: center; justify-content: center; padding: 12px 24px; background: var(--panel); border-top: 1px solid var(--line); }
+.savebar .msg { color: var(--muted); }
+.job { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+.flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.keyrow { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-bottom: 14px; }
+.toast { position: fixed; right: 24px; bottom: 80px; z-index: 7; padding: 12px 16px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: 420px; }
+.empty { color: var(--muted); font-style: italic; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 200px minmax(0, 1fr); } aside { display: none; } }
+@media (max-width: 760px) { #paths { display: none; } .layout { grid-template-columns: 1fr; padding: 14px 14px 120px; } nav { position: static; flex-direction: row; overflow-x: auto; } nav button { white-space: nowrap; } .source { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">AI Job Hunter <span id="t-settings">· Settings</span></div>
+  <div class="grow"></div>
+  <span class="hint" id="paths"></span>
+</header>
+<div class="layout">
+  <nav id="nav"></nav>
+  <main id="main"><div class="card"><p class="lead" id="loading">Loading…</p></div></main>
+  <aside><div class="card summary" id="summary"></div></aside>
+</div>
+<div class="savebar">
+  <span class="msg" id="savemsg"></span>
+  <button class="btn ghost" id="revert"></button>
+  <button class="btn primary" id="save"></button>
+</div>
+<script>
+'use strict';
+// ---------- Interface strings (follow the bot language setting) ----------
+const I18N = {
+  en: {
+    settings: '· Settings', loading: 'Loading…', save: 'Save', revert: 'Discard changes', saved: 'Saved. Restart n8n to apply: Ctrl+C in its window, then ~/start-n8n.command',
+    unsaved: 'Unsaved changes', allSaved: 'All changes saved', noToken: 'Open the link printed in Terminal by "npm run ui" (it contains an access token).',
+    s_basics: 'Basics', s_roles: 'Roles', s_filters: 'Filters', s_domains: 'Domains', s_companies: 'Companies', s_sources: 'Sources', s_ai: 'AI', s_profile: 'Profile', s_cv: 'Base CV', s_keys: 'Keys',
+    basicsLead: 'Language of the bot and the market it searches.', language: 'Bot language', langHint: 'Cards, buttons and AI notes. Letters and CVs are always in English.',
+    market: 'Market', preview: 'preview', timeZone: 'Time zone', tzHint: 'For dates in the applications sheet',
+    rolesLead: 'Which jobs to look for. A vacancy is shown only if its title matches a selected role.', allRoles: 'All roles', allRolesHint: 'Watch every IT role (good for a first look)',
+    search: 'Search roles…', selected: 'selected', customRoles: 'Your own roles', customHint: 'Not in the list? Add a role with words its titles contain.',
+    roleName: 'Role name', roleWords: 'Title words, comma separated', add: 'Add', remove: 'Remove',
+    g_qa: 'Quality assurance', g_management: 'Management', g_data: 'Analytics and data', g_engineering: 'Engineering', g_mobile: 'Mobile', g_infra: 'Infrastructure and security', g_creative: 'Design and content', g_business: 'Business',
+    filtersLead: 'Everything is off by default. Turn on only what you need.', formats: 'Work format', formatsHint: 'Formats you did not pick are never shown, dream companies included.',
+    remote: 'Remote', hybrid: 'Hybrid', office: 'Office', level: 'Minimum level', any: 'Any', juniorUp: 'Junior+', middleUp: 'Middle+', seniorUp: 'Senior+',
+    age: 'Not older than', days: 'days', minScore: 'Minimum AI score', minScoreHint: '0 shows everything. 50 is a good start once your profile is filled in.',
+    salary: 'Salary, USD per month', target: 'Target', targetHint: 'AI compares salaries with it', floor: 'Floor', floorHint: 'Drop vacancies whose stated maximum is lower. 0 = off',
+    locationCheck: 'Only jobs I can take from where I live', locationHint: 'Drops jobs that need relocation, foreign residency or a work permit', livesIn: 'I live in',
+    domainsLead: 'Click a domain once to search only such domains, twice to never show it, a third time to reset.', legendOnly: 'only these', legendNever: 'never', otherDomain: 'Other domain, Enter to add',
+    domainsNote: 'Vacancies whose domain AI cannot tell are always shown.',
+    companiesLead: 'Favourite and unwanted companies, and career sites to watch directly.', dream: 'Dream companies', dreamHint: 'Marked with ⭐ and shown even below the score threshold',
+    excluded: 'Never show these companies', titleWords: 'Words that drop a vacancy by title', boards: 'Company career sites', boardsHint: 'The slug is the company part of the careers URL, e.g. jobs.lever.co/<slug>',
+    ats: 'System', slug: 'Slug', company: 'Company', addBoard: 'Add career site', typeEnter: 'Type and press Enter',
+    sourcesLead: 'Where the bot looks. Each source runs on its own schedule.', every: 'every', min: 'min', h: 'h', onMail: 'on new mail', needsKey: 'needs key',
+    channels: 'Telegram channels', channelsHint: 'Public channel names without @. Empty = channels from role presets.', feeds: 'Extra RSS feeds', feedName: 'Name', feedUrl: 'Feed URL', addFeed: 'Add feed',
+    aiLead: 'Which AI scores vacancies and how many per run.', providers: 'Providers, in order', providerHint: 'If the first one fails, the next one is tried. Providers without a key are skipped.',
+    up: 'Up', down: 'Down', model: 'Model (optional)', perRun: 'Vacancies scored per run', perRunHint: 'Runs every 10 minutes. 3 keeps round-the-clock scoring inside the free Gemini daily limit.',
+    queue: 'Queue limit', queueHint: 'Vacancies waiting for AI; the oldest are dropped beyond this',
+    profileLead: 'Facts about you. AI uses only these for scores, letters and CVs and never adds anything.', name: 'Full name', location: 'Location line in the CV', email: 'Email', linkedin: 'LinkedIn URL', telegram: 'Telegram (without @)', phone: 'Phone',
+    availability: 'Availability', availabilityHint: 'Last line of the letter', profile: 'Profile: ground truth', profileHint: 'Years, domains, tools, numbers, and what you do NOT have',
+    letterFacts: 'Facts a letter may use', headlineRoles: 'Titles allowed in the CV headline', education: 'Education', languages: 'Languages', ndaRule: 'NDA rule (optional)', ndaWords: 'Words that must never appear in a CV',
+    cvLead: 'The base CV the 📄 button tailors. "default" is used for every role unless a role has its own.', cvFor: 'CV for', defaultCv: 'default (all roles)', addCvFor: 'Add a CV for a role',
+    headline: 'Headline', summaryP: 'Summary paragraphs', addParagraph: 'Add paragraph', jobs: 'Experience', title: 'Title', domain: 'Domain', dates: 'Dates', bullets: 'Achievements, one per line', addJob: 'Add job',
+    skills: 'Skill groups', group: 'Group', items: 'Skills', addSkill: 'Add group', deleteCv: 'Delete this CV',
+    keysLead: 'Stored only in ~/.n8n-keys on this computer. Saved keys are never shown again, only their last 4 characters.', set: 'saved', notSet: 'not set',
+    test: 'Test', testing: 'Testing…', saveKeys: 'Save keys', keysSaved: 'Keys saved. Restart n8n to apply.', getKey: 'Get key',
+    k_GEMINI_API_KEY: 'Gemini API key', k_GROQ_API_KEY: 'Groq API key (backup AI)', k_TELEGRAM_BOT_TOKEN: 'Telegram bot token', k_TELEGRAM_CHAT_ID: 'Your Telegram chat ID', k_JOOBLE_API_KEY: 'Jooble API key (optional)',
+    k_OPENAI_API_KEY: 'OpenAI-compatible API key (optional)', k_OPENAI_BASE_URL: 'OpenAI-compatible base URL', k_SHEET_ID: 'Google Sheet ID (optional)', k_SHEET_TAB: 'Sheet tab name', k_DRIVE_FOLDER_ID: 'Google Drive folder ID (optional)',
+    sumTitle: 'What the bot will do', sumEvery: 'Every 10 minutes checks', sumSources: 'sources', sumRoles: 'Roles', sumAll: 'all', sumMarket: 'Market', sumFormats: 'Formats', sumLevel: 'Level', sumScore: 'AI score from', sumCards: 'Up to', sumCardsTail: 'cards per run',
+    sumDomains: 'Domains', sumAny: 'any', w_exampleCandidate: 'The profile is still the example (Alex Example). Replace it in Profile and Base CV.', w_emptyProfile: 'Profile is empty: AI scores will be generic.', w_missing: 'Missing key:',
+    errors: 'Fix before saving:', saveFailed: 'Not saved', linkedinAlerts: 'LinkedIn alert emails', linkedinSearch: 'LinkedIn search'
+  },
+  uk: {}, ru: {}
+};
+Object.assign(I18N.uk, I18N.en, {
+  settings: '· Налаштування', loading: 'Завантаження…', save: 'Зберегти', revert: 'Скасувати зміни', saved: 'Збережено. Перезапустіть n8n: Ctrl+C у його вікні, потім ~/start-n8n.command',
+  unsaved: 'Є незбережені зміни', allSaved: 'Усе збережено', noToken: 'Відкрийте посилання, яке надрукував у Терміналі "npm run ui" (у ньому ключ доступу).',
+  s_basics: 'Основне', s_roles: 'Ролі', s_filters: 'Фільтри', s_domains: 'Домени', s_companies: 'Компанії', s_sources: 'Джерела', s_ai: 'AI', s_profile: 'Профіль', s_cv: 'Базове резюме', s_keys: 'Ключі',
+  basicsLead: 'Мова бота і ринок, на якому він шукає.', language: 'Мова бота', langHint: 'Картки, кнопки й нотатки AI. Листи й резюме завжди англійською.',
+  market: 'Ринок', timeZone: 'Часовий пояс', tzHint: 'Для дат у таблиці відгуків',
+  rolesLead: 'Які вакансії шукати. Вакансія показується, лише якщо її назва підходить під обрану роль.', allRoles: 'Усі ролі', allRolesHint: 'Стежити за всіма IT-ролями (для першого знайомства)',
+  search: 'Пошук ролей…', selected: 'обрано', customRoles: 'Свої ролі', customHint: 'Немає в списку? Додайте роль і слова з назв вакансій.',
+  roleName: 'Назва ролі', roleWords: 'Слова з назви, через кому', add: 'Додати', remove: 'Видалити',
+  g_qa: 'Тестування', g_management: 'Менеджмент', g_data: 'Аналітика і дані', g_engineering: 'Розробка', g_mobile: 'Мобільна розробка', g_infra: 'Інфраструктура і безпека', g_creative: 'Дизайн і контент', g_business: 'Бізнес',
+  filtersLead: 'За замовчуванням усе вимкнено. Увімкніть лише потрібне.', formats: 'Формат роботи', formatsHint: 'Необрані формати не показуються ніколи, навіть у компаній мрії.',
+  remote: 'Віддалено', hybrid: 'Гібрид', office: 'Офіс', level: 'Мінімальний рівень', any: 'Будь-який',
+  age: 'Не старші за', days: 'днів', minScore: 'Мінімальна оцінка AI', minScoreHint: '0 показує все. 50 підходить, коли профіль заповнено.',
+  salary: 'Зарплата, USD на місяць', target: 'Ціль', targetHint: 'AI порівнює з нею зарплати', floor: 'Мінімум', floorHint: 'Відсіювати, якщо вказаний максимум нижчий. 0 = вимкнено',
+  locationCheck: 'Лише вакансії, доступні з мого місця проживання', locationHint: 'Відсіює вакансії з релокацією, іноземним резидентством чи дозволом на роботу', livesIn: 'Я живу в',
+  domainsLead: 'Клік по домену: шукати лише такі. Другий клік: ніколи не показувати. Третій: скинути.', legendOnly: 'лише ці', legendNever: 'ніколи', otherDomain: 'Інший домен, Enter щоб додати',
+  domainsNote: 'Вакансії, домен яких AI не визначив, показуються завжди.',
+  companiesLead: 'Улюблені й небажані компанії та сайти кар\'єри, за якими стежити напряму.', dream: 'Компанії мрії', dreamHint: 'Позначаються ⭐ і показуються навіть нижче порогу',
+  excluded: 'Ніколи не показувати ці компанії', titleWords: 'Слова, через які вакансія відсіюється', boards: 'Сайти кар\'єри компаній', boardsHint: 'Slug: частина адреси сторінки вакансій, напр. jobs.lever.co/<slug>',
+  ats: 'Система', company: 'Компанія', addBoard: 'Додати сайт', typeEnter: 'Введіть і натисніть Enter',
+  sourcesLead: 'Де бот шукає. Кожне джерело має власний розклад.', every: 'кожні', min: 'хв', h: 'год', onMail: 'з новим листом', needsKey: 'потрібен ключ',
+  channels: 'Telegram-канали', channelsHint: 'Публічні канали без @. Порожньо = канали з пресетів ролей.', feeds: 'Додаткові RSS', feedName: 'Назва', feedUrl: 'Адреса RSS', addFeed: 'Додати RSS',
+  aiLead: 'Який AI оцінює вакансії і скільки за раз.', providers: 'Провайдери по черзі', providerHint: 'Якщо перший не відповів, пробується наступний. Без ключа провайдер пропускається.',
+  up: 'Вгору', down: 'Вниз', model: 'Модель (необов\'язково)', perRun: 'Вакансій на оцінку за запуск', perRunHint: 'Запуск кожні 10 хвилин. 3 тримає цілодобову оцінку в безкоштовному денному ліміті Gemini.',
+  queue: 'Ліміт черги', queueHint: 'Вакансії, що чекають AI; найстаріші понад ліміт відкидаються',
+  profileLead: 'Факти про вас. AI використовує лише їх для оцінок, листів і резюме та нічого не додає.', name: 'Ім\'я та прізвище', location: 'Рядок локації в резюме', telegram: 'Telegram (без @)', phone: 'Телефон',
+  availability: 'Доступність', availabilityHint: 'Останній рядок листа', profile: 'Профіль: лише правда', profileHint: 'Роки, домени, інструменти, цифри і чого у вас НЕМАЄ',
+  letterFacts: 'Факти, які може використати лист', headlineRoles: 'Посади, дозволені в заголовку резюме', education: 'Освіта', languages: 'Мови', ndaRule: 'Правило NDA (необов\'язково)', ndaWords: 'Слова, яких ніколи не має бути в резюме',
+  cvLead: 'Базове резюме, яке адаптує кнопка 📄. "default" для всіх ролей, якщо в ролі немає свого.', cvFor: 'Резюме для', defaultCv: 'default (усі ролі)', addCvFor: 'Додати резюме для ролі',
+  headline: 'Заголовок', summaryP: 'Абзаци Summary', addParagraph: 'Додати абзац', jobs: 'Досвід', title: 'Посада', domain: 'Домен', dates: 'Дати', bullets: 'Досягнення, по одному в рядку', addJob: 'Додати місце роботи',
+  skills: 'Групи навичок', group: 'Група', items: 'Навички', addSkill: 'Додати групу', deleteCv: 'Видалити це резюме',
+  keysLead: 'Зберігаються лише у ~/.n8n-keys на цьому комп\'ютері. Збережені ключі не показуються, лише останні 4 символи.', set: 'збережено', notSet: 'не задано',
+  test: 'Перевірити', testing: 'Перевіряю…', saveKeys: 'Зберегти ключі', keysSaved: 'Ключі збережено. Перезапустіть n8n.', getKey: 'Отримати ключ',
+  sumTitle: 'Що робитиме бот', sumEvery: 'Кожні 10 хвилин перевіряє', sumSources: 'джерел', sumRoles: 'Ролі', sumAll: 'усі', sumMarket: 'Ринок', sumFormats: 'Формати', sumLevel: 'Рівень', sumScore: 'Оцінка AI від', sumCards: 'До', sumCardsTail: 'карток за запуск',
+  sumDomains: 'Домени', sumAny: 'будь-які', w_exampleCandidate: 'Профіль досі приклад (Alex Example). Замініть його в Профілі та Базовому резюме.', w_emptyProfile: 'Профіль порожній: оцінки AI будуть загальними.', w_missing: 'Немає ключа:',
+  errors: 'Виправте перед збереженням:', saveFailed: 'Не збережено', linkedinAlerts: 'Листи-алерти LinkedIn', linkedinSearch: 'Пошук LinkedIn'
+});
+Object.assign(I18N.ru, I18N.en, {
+  settings: '· Настройки', loading: 'Загрузка…', save: 'Сохранить', revert: 'Отменить изменения', saved: 'Сохранено. Перезапустите n8n: Ctrl+C в его окне, затем ~/start-n8n.command',
+  unsaved: 'Есть несохранённые изменения', allSaved: 'Всё сохранено', noToken: 'Откройте ссылку, которую напечатал в Терминале "npm run ui" (в ней ключ доступа).',
+  s_basics: 'Основное', s_roles: 'Роли', s_filters: 'Фильтры', s_domains: 'Домены', s_companies: 'Компании', s_sources: 'Источники', s_ai: 'AI', s_profile: 'Профиль', s_cv: 'Базовое резюме', s_keys: 'Ключи',
+  basicsLead: 'Язык бота и рынок, на котором он ищет.', language: 'Язык бота', langHint: 'Карточки, кнопки и заметки AI. Письма и резюме всегда на английском.',
+  market: 'Рынок', timeZone: 'Часовой пояс', tzHint: 'Для дат в таблице откликов',
+  rolesLead: 'Какие вакансии искать. Вакансия показывается, только если её название подходит под выбранную роль.', allRoles: 'Все роли', allRolesHint: 'Следить за всеми IT-ролями (для первого знакомства)',
+  search: 'Поиск ролей…', selected: 'выбрано', customRoles: 'Свои роли', customHint: 'Нет в списке? Добавьте роль и слова из названий вакансий.',
+  roleName: 'Название роли', roleWords: 'Слова из названия, через запятую', add: 'Добавить', remove: 'Удалить',
+  g_qa: 'Тестирование', g_management: 'Менеджмент', g_data: 'Аналитика и данные', g_engineering: 'Разработка', g_mobile: 'Мобильная разработка', g_infra: 'Инфраструктура и безопасность', g_creative: 'Дизайн и контент', g_business: 'Бизнес',
+  filtersLead: 'По умолчанию всё выключено. Включите только нужное.', formats: 'Формат работы', formatsHint: 'Невыбранные форматы не показываются никогда, даже у компаний мечты.',
+  remote: 'Удалённо', hybrid: 'Гибрид', office: 'Офис', level: 'Минимальный уровень', any: 'Любой',
+  age: 'Не старше', days: 'дней', minScore: 'Минимальная оценка AI', minScoreHint: '0 показывает всё. 50 подходит, когда профиль заполнен.',
+  salary: 'Зарплата, USD в месяц', target: 'Цель', targetHint: 'AI сравнивает с ней зарплаты', floor: 'Минимум', floorHint: 'Отсеивать, если указанный максимум ниже. 0 = выключено',
+  locationCheck: 'Только вакансии, доступные из моего места жительства', locationHint: 'Отсеивает вакансии с релокацией, иностранным резидентством или разрешением на работу', livesIn: 'Я живу в',
+  domainsLead: 'Клик по домену: искать только такие. Второй клик: никогда не показывать. Третий: сбросить.', legendOnly: 'только эти', legendNever: 'никогда', otherDomain: 'Другой домен, Enter чтобы добавить',
+  domainsNote: 'Вакансии, домен которых AI не определил, показываются всегда.',
+  companiesLead: 'Любимые и нежелательные компании и сайты карьеры, за которыми следить напрямую.', dream: 'Компании мечты', dreamHint: 'Отмечаются ⭐ и показываются даже ниже порога',
+  excluded: 'Никогда не показывать эти компании', titleWords: 'Слова, из-за которых вакансия отсеивается', boards: 'Сайты карьеры компаний', boardsHint: 'Slug: часть адреса страницы вакансий, напр. jobs.lever.co/<slug>',
+  ats: 'Система', company: 'Компания', addBoard: 'Добавить сайт', typeEnter: 'Введите и нажмите Enter',
+  sourcesLead: 'Где бот ищет. У каждого источника своё расписание.', every: 'каждые', min: 'мин', h: 'ч', onMail: 'с новым письмом', needsKey: 'нужен ключ',
+  channels: 'Telegram-каналы', channelsHint: 'Публичные каналы без @. Пусто = каналы из пресетов ролей.', feeds: 'Дополнительные RSS', feedName: 'Название', feedUrl: 'Адрес RSS', addFeed: 'Добавить RSS',
+  aiLead: 'Какой AI оценивает вакансии и сколько за раз.', providers: 'Провайдеры по очереди', providerHint: 'Если первый не ответил, пробуется следующий. Без ключа провайдер пропускается.',
+  up: 'Вверх', down: 'Вниз', model: 'Модель (необязательно)', perRun: 'Вакансий на оценку за запуск', perRunHint: 'Запуск каждые 10 минут. 3 держит круглосуточную оценку в бесплатном дневном лимите Gemini.',
+  queue: 'Лимит очереди', queueHint: 'Вакансии, ждущие AI; самые старые сверх лимита отбрасываются',
+  profileLead: 'Факты о вас. AI использует только их для оценок, писем и резюме и ничего не добавляет.', name: 'Имя и фамилия', location: 'Строка локации в резюме', telegram: 'Telegram (без @)', phone: 'Телефон',
+  availability: 'Доступность', availabilityHint: 'Последняя строка письма', profile: 'Профиль: только правда', profileHint: 'Годы, домены, инструменты, цифры и чего у вас НЕТ',
+  letterFacts: 'Факты, которые может использовать письмо', headlineRoles: 'Должности, разрешённые в заголовке резюме', education: 'Образование', languages: 'Языки', ndaRule: 'Правило NDA (необязательно)', ndaWords: 'Слова, которых никогда не должно быть в резюме',
+  cvLead: 'Базовое резюме, которое адаптирует кнопка 📄. "default" для всех ролей, если у роли нет своего.', cvFor: 'Резюме для', defaultCv: 'default (все роли)', addCvFor: 'Добавить резюме для роли',
+  headline: 'Заголовок', summaryP: 'Абзацы Summary', addParagraph: 'Добавить абзац', jobs: 'Опыт', title: 'Должность', domain: 'Домен', dates: 'Даты', bullets: 'Достижения, по одному в строке', addJob: 'Добавить место работы',
+  skills: 'Группы навыков', group: 'Группа', items: 'Навыки', addSkill: 'Добавить группу', deleteCv: 'Удалить это резюме',
+  keysLead: 'Хранятся только в ~/.n8n-keys на этом компьютере. Сохранённые ключи не показываются, только последние 4 символа.', set: 'сохранён', notSet: 'не задан',
+  test: 'Проверить', testing: 'Проверяю…', saveKeys: 'Сохранить ключи', keysSaved: 'Ключи сохранены. Перезапустите n8n.', getKey: 'Получить ключ',
+  sumTitle: 'Что будет делать бот', sumEvery: 'Каждые 10 минут проверяет', sumSources: 'источников', sumRoles: 'Роли', sumAll: 'все', sumMarket: 'Рынок', sumFormats: 'Форматы', sumLevel: 'Уровень', sumScore: 'Оценка AI от', sumCards: 'До', sumCardsTail: 'карточек за запуск',
+  sumDomains: 'Домены', sumAny: 'любые', w_exampleCandidate: 'Профиль всё ещё пример (Alex Example). Замените его в Профиле и Базовом резюме.', w_emptyProfile: 'Профиль пустой: оценки AI будут общими.', w_missing: 'Нет ключа:',
+  errors: 'Исправьте перед сохранением:', saveFailed: 'Не сохранено', linkedinAlerts: 'Письма-алерты LinkedIn', linkedinSearch: 'Поиск LinkedIn'
+});
+
+// ---------- State ----------
+const token = new URLSearchParams(location.search).get('t') || sessionStorage.getItem('ajh-token') || '';
+if (token) { sessionStorage.setItem('ajh-token', token); history.replaceState(null, '', location.pathname); }
+let S = null;          // server state (presets, defaults, keys...)
+let C = null;          // config being edited
+let saved = '';        // last saved config, to detect changes
+let section = 'basics';
+let cvTab = 'default';
+const keyDraft = {};
+const SECTIONS = ['basics', 'roles', 'filters', 'domains', 'companies', 'sources', 'ai', 'profile', 'cv', 'keys'];
+const ICONS = { basics: '⚙️', roles: '🧭', filters: '🎚️', domains: '🏷️', companies: '🏢', sources: '📡', ai: '🤖', profile: '👤', cv: '📄', keys: '🔑' };
+const GROUPS = ['qa', 'management', 'data', 'engineering', 'mobile', 'infra', 'creative', 'business'];
+const KEY_LINKS = { GEMINI_API_KEY: 'https://aistudio.google.com/apikey', GROQ_API_KEY: 'https://console.groq.com/keys', TELEGRAM_BOT_TOKEN: 'https://t.me/BotFather', TELEGRAM_CHAT_ID: 'https://t.me/userinfobot', JOOBLE_API_KEY: 'https://jooble.org/api/about' };
+const SECRET = new Set(['GEMINI_API_KEY', 'GROQ_API_KEY', 'TELEGRAM_BOT_TOKEN', 'JOOBLE_API_KEY', 'OPENAI_API_KEY']);
+
+const t = k => (I18N[C && C.language] || I18N.en)[k] || I18N.en[k] || k;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const get = (o, p) => p.split('.').reduce((a, k) => (a == null ? undefined : a[k]), o);
+const val = p => { const v = get(C, p); return v === undefined ? get(S.defaults, p) : v; };
+function set(p, v) {
+  const ks = p.split('.'); let o = C;
+  for (const k of ks.slice(0, -1)) o = o[k] = (o[k] && typeof o[k] === 'object') ? o[k] : {};
+  o[ks.at(-1)] = v; changed();
+}
+async function api(path, data) {
+  const r = await fetch('/api/' + path, { method: data ? 'POST' : 'GET', headers: { 'x-ajh-token': token, 'content-type': 'application/json' }, body: data ? JSON.stringify(data) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 403) throw new Error(t('noToken'));
+  return { status: r.status, ...j };
+}
+function toast(text, kind = 'ok') {
+  const d = document.createElement('div'); d.className = 'toast alert ' + kind; d.textContent = text; document.body.append(d);
+  setTimeout(() => d.remove(), 5000);
+}
+
+// ---------- Small components ----------
+const seg = (path, options) => `<div class="seg" data-seg="${path}">${options.map(([v, l]) => `<button type="button" data-v="${esc(v)}" class="${String(val(path)) === String(v) ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+const field = (label, inner, hint) => `<label class="field">${esc(label)}${inner}${hint ? `<small>${esc(hint)}</small>` : ''}</label>`;
+const text = (path, type = 'text', ph = '') => `<input type="${type}" data-path="${path}" value="${esc(val(path) ?? '')}" placeholder="${esc(ph)}">`;
+const area = (path, rows = 4) => `<textarea data-path="${path}" rows="${rows}">${esc(val(path) ?? '')}</textarea>`;
+const toggle = (path, label, hint) => `<label class="switch"><input type="checkbox" data-bool="${path}" ${val(path) ? 'checked' : ''}><span class="track"></span><span><b>${esc(label)}</b>${hint ? `<small>${esc(hint)}</small>` : ''}</span></label>`;
+const range = (path, min, max, step, suffix = '') => `<div class="range"><input type="range" data-range="${path}" min="${min}" max="${max}" step="${step}" value="${val(path)}"><output>${val(path)}${suffix}</output></div>`;
+const tags = (path, ph) => `<div class="tags" data-tags="${path}">${(val(path) || []).map((x, i) => `<span>${esc(typeof x === 'string' ? x : x.name)}<button type="button" data-untag="${i}">×</button></span>`).join('')}<input placeholder="${esc(ph || t('typeEnter'))}"></div>`;
+
+// ---------- Sections ----------
+const R = {};
+R.basics = () => `
+  <div class="card"><h2>${t('s_basics')}</h2><p class="lead">${t('basicsLead')}</p>
+    <div class="row">${field(t('language'), seg('language', [['en', 'English'], ['uk', 'Українська'], ['ru', 'Русский']]), t('langHint'))}</div>
+    <h3>${t('market')}</h3>
+    <div class="tiles">${Object.values(S.presets.markets).map(m => `<button class="tile ${val('market') === m.id ? 'on' : ''}" data-market="${m.id}"><span class="box">${val('market') === m.id ? '✓' : ''}</span><span>${esc(m.label)}${m.status === 'preview' ? ` <span class="status warn">${t('preview')}</span>` : ''}</span></button>`).join('')}</div>
+    <div class="row" style="margin-top:16px">${field(t('timeZone'), text('timeZone', 'text', 'Europe/Kyiv'), t('tzHint'))}</div>
+  </div>`;
+
+function roleIds() { const r = val('roles'); return r === 'all' ? null : [].concat(r).filter(x => typeof x === 'string'); }
+R.roles = () => {
+  const all = val('roles') === 'all';
+  const picked = new Set(roleIds() || []);
+  const custom = all ? [] : [].concat(val('roles')).filter(x => typeof x === 'object');
+  const q = (window.roleQuery || '').toLowerCase();
+  const roles = Object.values(S.presets.roles).filter(r => !q || (r.label + ' ' + r.id).toLowerCase().includes(q));
+  return `<div class="card"><h2>${t('s_roles')}</h2><p class="lead">${t('rolesLead')}</p>
+    <label class="switch"><input type="checkbox" id="allroles" ${all ? 'checked' : ''}><span class="track"></span><span><b>${t('allRoles')}</b><small>${t('allRolesHint')}</small></span></label>
+    <div class="flex" style="margin:12px 0"><input type="text" id="rolesearch" placeholder="${t('search')}" value="${esc(window.roleQuery || '')}" style="max-width:320px"><span class="hint">${all ? t('sumAll') : picked.size + custom.length} ${t('selected')}</span></div>
+    ${GROUPS.map(g => { const list = roles.filter(r => r.group === g); return list.length ? `<h3>${t('g_' + g)}</h3><div class="tiles">${list.map(r => `<button class="tile ${all || picked.has(r.id) ? 'on' : ''} ${all ? 'dim' : ''}" data-role="${r.id}"><span class="box">${all || picked.has(r.id) ? '✓' : ''}</span><span>${esc(r.label)}</span></button>`).join('')}</div>` : ''; }).join('')}
+  </div>
+  <div class="card"><h2>${t('customRoles')}</h2><p class="lead">${t('customHint')}</p>
+    ${custom.map((r, i) => `<div class="flex" style="margin-bottom:8px"><span class="status ok">${esc(r.label)}</span><span class="hint">${esc(r.include)}</span><button class="btn small ghost" data-delcustom="${i}">${t('remove')}</button></div>`).join('')}
+    <div class="row">${field(t('roleName'), '<input type="text" id="crname" placeholder="Game QA">')}${field(t('roleWords'), '<input type="text" id="crwords" placeholder="game, gaming, playtest">')}</div>
+    <button class="btn" id="craddd">${t('add')}</button>
+  </div>`;
+};
+
+R.filters = () => `
+  <div class="card"><h2>${t('s_filters')}</h2><p class="lead">${t('filtersLead')}</p>
+    <h3>${t('formats')}</h3>
+    <div class="pills">${['remote', 'hybrid', 'office'].map(f => `<button class="pill ${formats().includes(f) ? 'on' : ''}" data-format="${f}">${t(f)}</button>`).join('')}</div>
+    <p class="hint">${t('formatsHint')}</p>
+    <div class="row" style="margin-top:14px">
+      ${field(t('level'), seg('minLevel', [['any', t('any')], ['junior', t('juniorUp')], ['middle', t('middleUp')], ['senior', t('seniorUp')]]))}
+      ${field(t('age'), range('maxAgeDays', 1, 30, 1, ' ' + t('days')))}
+    </div>
+    ${field(t('minScore'), range('minScore', 0, 100, 5), t('minScoreHint'))}
+    <h3>${t('salary')}</h3>
+    <div class="row">${field(t('target'), text('salary.targetUsd', 'number', '2400'), t('targetHint'))}${field(t('floor'), text('salary.floorUsd', 'number', '0'), t('floorHint'))}</div>
+    <h3>${t('livesIn')}</h3>
+    ${toggle('locationCheck', t('locationCheck'), t('locationHint'))}
+    <div class="row">${field(t('livesIn'), text('candidate.livesIn', 'text', 'Ukraine'))}</div>
+  </div>`;
+function formats() { const f = get(C, 'workFormats'); if (Array.isArray(f)) return f; return val('workFormat') === 'remote' ? ['remote'] : ['remote', 'hybrid', 'office']; }
+
+R.domains = () => {
+  const only = val('domains') || [], never = val('excludeDomains') || [];
+  const all = [...new Set([...S.domains, ...only, ...never])];
+  const state = d => (only.some(x => x.toLowerCase() === d.toLowerCase()) ? 'only' : never.some(x => x.toLowerCase() === d.toLowerCase()) ? 'never' : '');
+  return `<div class="card"><h2>${t('s_domains')}</h2><p class="lead">${t('domainsLead')}</p>
+    <div class="flex" style="margin-bottom:12px"><span class="pill only">${t('legendOnly')}</span><span class="pill never">${t('legendNever')}</span></div>
+    <div class="pills">${all.map(d => `<button class="pill ${state(d)}" data-domain="${esc(d)}">${esc(d)}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px"><input type="text" id="newdomain" placeholder="${t('otherDomain')}"></div>
+    <p class="hint">${t('domainsNote')}</p></div>`;
+};
+
+R.companies = () => `
+  <div class="card"><h2>${t('s_companies')}</h2><p class="lead">${t('companiesLead')}</p>
+    ${field(t('dream'), tags('dreamCompanies'), t('dreamHint'))}<br>
+    ${field(t('excluded'), tags('excludeCompanies'))}<br>
+    ${field(t('titleWords'), tags('excludeTitleWords'))}
+  </div>
+  <div class="card"><h2>${t('boards')}</h2><p class="lead">${t('boardsHint')}</p>
+    <table><tr><th>${t('ats')}</th><th>${t('slug')}</th><th>${t('company')}</th><th></th></tr>
+    ${(val('companyBoards') || []).map((b, i) => `<tr><td><select data-board="${i}.ats">${S.ats.map(a => `<option ${a === b.ats ? 'selected' : ''}>${a}</option>`).join('')}</select></td>
+      <td><input type="text" data-board="${i}.slug" value="${esc(b.slug)}"></td><td><input type="text" data-board="${i}.company" value="${esc(b.company || '')}"></td>
+      <td><button class="btn small ghost" data-delboard="${i}">×</button></td></tr>`).join('')}</table>
+    <button class="btn" id="addboard" style="margin-top:8px">+ ${t('addBoard')}</button>
+  </div>`;
+
+function cadence(m) { if (m == null) return t('onMail'); return m >= 60 ? `${t('every')} ${m / 60} ${t('h')}` : `${t('every')} ${m} ${t('min')}`; }
+R.sources = () => {
+  const market = S.presets.markets[val('market')] || {};
+  const list = S.adapters.filter(a => (market.adapters || []).includes(a.id) || a.id === 'rss');
+  const src = val('sources') || {};
+  const opts = [10, 30, 60, 120, 180, 360, 720, 1440];
+  return `<div class="card"><h2>${t('s_sources')}</h2><p class="lead">${t('sourcesLead')}</p>
+    ${list.map(a => { const o = src[a.id] || {}; const on = o.enabled !== false; const every = o.everyMinutes || a.everyMinutes;
+      const keyMissing = a.needsSecret && !(S.keys[a.needsSecret.toUpperCase() + '_API_KEY'] || {}).set;
+      return `<div class="source"><label class="switch"><input type="checkbox" data-source="${a.id}" ${on ? 'checked' : ''}><span class="track"></span><span><b>${esc(a.id === 'linkedin-email' ? t('linkedinAlerts') : a.id === 'linkedin-search' ? t('linkedinSearch') : a.label)}</b>${keyMissing ? `<small><span class="status warn">${t('needsKey')}</span></small>` : ''}</span></label>
+        ${a.everyMinutes == null ? `<span class="hint">${t('onMail')}</span>` : `<select data-every="${a.id}">${opts.map(m => `<option value="${m}" ${m === every ? 'selected' : ''}>${cadence(m)}</option>`).join('')}</select>`}<span></span></div>`; }).join('')}
+  </div>
+  <div class="card"><h2>${t('channels')}</h2><p class="lead">${t('channelsHint')}</p>${tags('telegramChannels', 'remote_qa_jobs')}</div>
+  <div class="card"><h2>${t('feeds')}</h2>
+    <table><tr><th>${t('feedName')}</th><th>${t('feedUrl')}</th><th></th></tr>
+    ${(val('extraFeeds') || []).map((f, i) => `<tr><td><input type="text" data-feed="${i}.name" value="${esc(f.name || '')}"></td><td><input type="url" data-feed="${i}.url" value="${esc(f.url || '')}"></td><td><button class="btn small ghost" data-delfeed="${i}">×</button></td></tr>`).join('')}</table>
+    <button class="btn" id="addfeed" style="margin-top:8px">+ ${t('addFeed')}</button></div>`;
+};
+
+R.ai = () => {
+  const order = val('ai.providers') || ['gemini', 'groq'];
+  const all = [...order, ...['gemini', 'groq', 'openai'].filter(p => !order.includes(p))];
+  const names = { gemini: 'Google Gemini', groq: 'Groq', openai: 'OpenAI-compatible' };
+  const keyOf = { gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY', openai: 'OPENAI_API_KEY' };
+  return `<div class="card"><h2>${t('s_ai')}</h2><p class="lead">${t('aiLead')}</p>
+    <h3>${t('providers')}</h3>
+    ${all.map(p => { const on = order.includes(p); const i = order.indexOf(p); return `<div class="source">
+      <label class="switch"><input type="checkbox" data-provider="${p}" ${on ? 'checked' : ''}><span class="track"></span><span><b>${on ? i + 1 + '. ' : ''}${names[p]}</b><small><span class="status ${S.keys[keyOf[p]].set ? 'ok' : 'warn'}">${S.keys[keyOf[p]].set ? t('set') : t('notSet')}</span></small></span></label>
+      <input type="text" data-model="${p}" placeholder="${t('model')}" value="${esc((val('ai.models') || {})[p] || '')}">
+      <span class="flex"><button class="btn small ghost" data-up="${p}" ${!on || i === 0 ? 'aria-disabled="true"' : ''}>↑</button><button class="btn small ghost" data-down="${p}" ${!on || i === order.length - 1 ? 'aria-disabled="true"' : ''}>↓</button></span></div>`; }).join('')}
+    <p class="hint">${t('providerHint')}</p>
+    <div class="row" style="margin-top:12px">${field(t('perRun'), range('maxPerRun', 1, 15, 1), t('perRunHint'))}${field(t('queue'), text('maxQueue', 'number'), t('queueHint'))}</div>
+  </div>`;
+};
+
+R.profile = () => `
+  <div class="card"><h2>${t('s_profile')}</h2><p class="lead">${t('profileLead')}</p>
+    <div class="row">${field(t('name'), text('candidate.name'))}${field(t('location'), text('candidate.location', 'text', 'Kyiv, Ukraine · Remote'))}</div>
+    <div class="row">${field(t('email'), text('candidate.email', 'email'))}${field(t('linkedin'), text('candidate.linkedin', 'url'))}</div>
+    <div class="row">${field(t('telegram'), text('candidate.telegram'))}${field(t('phone'), text('candidate.phone'))}</div>
+    ${field(t('availability'), text('candidate.availability'), t('availabilityHint'))}<br>
+    ${field(t('profile'), area('candidate.profile', 8), t('profileHint'))}<br>
+    ${field(t('letterFacts'), area('candidate.letterFacts', 2))}<br>
+    <div class="row">${field(t('headlineRoles'), text('candidate.headlineRoles'))}${field(t('languages'), text('candidate.languages'))}</div>
+    ${field(t('education'), text('candidate.education'))}
+    <h3>NDA</h3>
+    ${field(t('ndaRule'), area('candidate.ndaRule', 2))}<br>${field(t('ndaWords'), tags('candidate.ndaWords'))}
+  </div>`;
+
+R.cv = () => {
+  const base = val('candidate.base') || {};
+  if (!base[cvTab]) cvTab = Object.keys(base)[0] || 'default';
+  const b = base[cvTab];
+  const roleLabel = id => (S.presets.roles[id] || {}).label || id;
+  const tabs = Object.keys(base).map(k => `<button class="${k === cvTab ? 'on' : ''}" data-cvtab="${k}">${k === 'default' ? t('defaultCv') : esc(roleLabel(k))}</button>`).join('');
+  const p = `candidate.base.${cvTab}`;
+  const body = !b ? `<p class="empty">—</p>` : `
+    ${field(t('headline'), `<input type="text" data-path="${p}.headline" value="${esc(b.headline || '')}">`)}
+    <h3>${t('summaryP')}</h3>
+    ${(b.summary || []).map((s, i) => `<div class="flex" style="margin-bottom:8px;align-items:start"><textarea data-path="${p}.summary.${i}" rows="3" style="flex:1">${esc(s)}</textarea><button class="btn small ghost" data-cvdel="summary.${i}">×</button></div>`).join('')}
+    <button class="btn small" data-cvadd="summary">+ ${t('addParagraph')}</button>
+    <h3>${t('jobs')}</h3>
+    ${(b.jobs || []).map((j, i) => `<div class="job"><div class="row">
+        ${field(t('title'), `<input type="text" data-path="${p}.jobs.${i}.title" value="${esc(j.title || '')}">`)}${field(t('company'), `<input type="text" data-path="${p}.jobs.${i}.company" value="${esc(j.company || '')}">`)}
+        ${field(t('domain'), `<input type="text" data-path="${p}.jobs.${i}.domain" value="${esc(j.domain || '')}">`)}${field(t('dates'), `<input type="text" data-path="${p}.jobs.${i}.dates" value="${esc(j.dates || '')}">`)}</div>
+        ${field(t('bullets'), `<textarea data-lines="${p}.jobs.${i}.bullets" rows="4">${esc((j.bullets || []).join('\n'))}</textarea>`)}
+        <button class="btn small ghost" data-cvdel="jobs.${i}">${t('remove')}</button></div>`).join('')}
+    <button class="btn small" data-cvadd="jobs">+ ${t('addJob')}</button>
+    <h3>${t('skills')}</h3>
+    ${(b.skills || []).map((s, i) => `<div class="flex" style="margin-bottom:8px"><input type="text" data-path="${p}.skills.${i}.0" value="${esc(s[0] || '')}" placeholder="${t('group')}" style="max-width:200px"><input type="text" data-path="${p}.skills.${i}.1" value="${esc(s[1] || '')}" placeholder="${t('items')}" style="flex:1"><button class="btn small ghost" data-cvdel="skills.${i}">×</button></div>`).join('')}
+    <button class="btn small" data-cvadd="skills">+ ${t('addSkill')}</button>
+    ${cvTab !== 'default' ? `<p><button class="btn small ghost" id="cvremove">${t('deleteCv')}</button></p>` : ''}`;
+  const free = Object.values(S.presets.roles).filter(r => !base[r.id]);
+  return `<div class="card"><h2>${t('s_cv')}</h2><p class="lead">${t('cvLead')}</p>
+    <div class="flex" style="margin-bottom:16px"><div class="seg">${tabs}</div>
+      <select id="cvaddrole" style="max-width:260px"><option value="">+ ${t('addCvFor')}</option>${free.map(r => `<option value="${r.id}">${esc(r.label)}</option>`).join('')}</select></div>
+    ${body}</div>`;
+};
+
+R.keys = () => `
+  <div class="card"><h2>${t('s_keys')}</h2><p class="lead">${t('keysLead')}</p>
+    ${Object.keys(S.keys).map(k => { const st = S.keys[k]; return `<div class="keyrow">
+      ${field(t('k_' + k), `<div class="flex"><input type="${SECRET.has(k) ? 'password' : 'text'}" data-key="${k}" value="${esc(keyDraft[k] ?? st.value)}" placeholder="${st.set && SECRET.has(k) ? st.hint : ''}" autocomplete="off" style="flex:1">
+        <span class="status ${st.set ? 'ok' : 'warn'}">${st.set ? t('set') : t('notSet')}</span>${KEY_LINKS[k] ? `<a class="hint" href="${KEY_LINKS[k]}" target="_blank" rel="noopener">${t('getKey')} ↗</a>` : ''}</div>`)}
+      <span>${k === 'GEMINI_API_KEY' ? `<button class="btn small" data-test="gemini">${t('test')}</button>` : k === 'GROQ_API_KEY' ? `<button class="btn small" data-test="groq">${t('test')}</button>` : k === 'TELEGRAM_CHAT_ID' ? `<button class="btn small" data-test="telegram">${t('test')}</button>` : ''}</span></div>`; }).join('')}
+    <button class="btn primary" id="savekeys">${t('saveKeys')}</button>
+  </div>`;
+
+// ---------- Summary and chrome ----------
+let lastCheck = { errors: [], warnings: [] };
+function summary() {
+  const ids = roleIds();
+  const market = S.presets.markets[val('market')] || {};
+  const src = val('sources') || {};
+  const nSources = S.adapters.filter(a => ((market.adapters || []).includes(a.id)) && (src[a.id] || {}).enabled !== false).length;
+  const lvl = { any: t('any'), junior: t('juniorUp'), middle: t('middleUp'), senior: t('seniorUp') }[val('minLevel')];
+  const only = val('domains') || [];
+  const ws = lastCheck.warnings.map(w => w.startsWith('missing:') ? `${t('w_missing')} ${w.slice(8)}` : t('w_' + w));
+  $('#summary').innerHTML = `<h2>${t('sumTitle')}</h2><ul>
+    <li>${t('sumEvery')} <b>${nSources}</b> ${t('sumSources')}</li>
+    <li>${t('sumRoles')}: <b>${ids ? ids.length + [].concat(val('roles')).filter(x => typeof x === 'object').length : t('sumAll') + ' ' + Object.keys(S.presets.roles).length}</b></li>
+    <li>${t('sumMarket')}: <b>${esc(market.label || '')}</b></li>
+    <li>${t('sumFormats')}: <b>${formats().map(f => t(f)).join(', ')}</b></li>
+    <li>${t('sumLevel')}: <b>${lvl}</b></li>
+    <li>${t('sumDomains')}: <b>${only.length ? esc(only.join(', ')) : t('sumAny')}</b></li>
+    <li>${t('sumScore')} <b>${val('minScore')}</b></li>
+    <li>${t('sumCards')} <b>${val('maxPerRun')}</b> ${t('sumCardsTail')}</li></ul>
+    ${lastCheck.errors.length ? `<div class="alert bad"><b>${t('errors')}</b><br>${lastCheck.errors.map(esc).join('<br>')}</div>` : ''}
+    ${ws.map(w => `<div class="alert warn">${esc(w)}</div>`).join('')}`;
+}
+let checkTimer = null;
+function changed() {
+  const dirty = JSON.stringify(C) !== saved;
+  $('#savemsg').textContent = dirty ? t('unsaved') : t('allSaved');
+  $('#save').disabled = !dirty; $('#revert').style.visibility = dirty ? 'visible' : 'hidden';
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(async () => { lastCheck = await api('check', { config: C }).catch(() => lastCheck); summary(); }, 300);
+  summary();
+}
+function chrome() {
+  document.documentElement.lang = C.language || 'en';
+  $('#t-settings').textContent = t('settings');
+  $('#save').textContent = t('save'); $('#revert').textContent = t('revert');
+  $('#paths').textContent = `${S.paths.config} · ${S.paths.keys}`;
+  $('#nav').innerHTML = SECTIONS.map(s => `<button class="${s === section ? 'active' : ''}" data-nav="${s}"><span>${ICONS[s]}</span>${t('s_' + s)}${s === 'keys' && ['GEMINI_API_KEY', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'].some(k => !S.keys[k].set) ? '<span class="dot"></span>' : ''}${s === 'profile' && val('candidate.name') === 'Alex Example' ? '<span class="dot"></span>' : ''}</button>`).join('');
+}
+function render() { chrome(); $('#main').innerHTML = R[section](); changed(); }
+
+// ---------- Events ----------
+document.addEventListener('click', async e => {
+  const el = e.target.closest('button, .tile, .pill'); if (!el) return;
+  const d = el.dataset;
+  if (d.nav) { section = d.nav; render(); scrollTo(0, 0); return; }
+  if (el.parentElement && el.parentElement.dataset.seg) { set(el.parentElement.dataset.seg, d.v); render(); return; }
+  if (d.market) { set('market', d.market); render(); return; }
+  if (d.role) { if (val('roles') === 'all') return; const r = [].concat(val('roles')); const i = r.indexOf(d.role); i >= 0 ? r.splice(i, 1) : r.push(d.role); set('roles', r.length ? r : ['qa']); render(); return; }
+  if (d.delcustom !== undefined) { const r = [].concat(val('roles')); const custom = r.filter(x => typeof x === 'object'); r.splice(r.indexOf(custom[+d.delcustom]), 1); set('roles', r.length ? r : ['qa']); render(); return; }
+  if (el.id === 'craddd') { const name = $('#crname').value.trim(), words = $('#crwords').value.split(',').map(s => s.trim()).filter(Boolean); if (!name || !words.length) return;
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'custom';
+    const r = val('roles') === 'all' ? [] : [].concat(val('roles'));
+    r.push({ id, label: name, include: words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), dou: [], djinni: [], linkedin: name, skills: words.join(', ') });
+    set('roles', r); render(); return; }
+  if (d.format) { const f = formats().slice(); const i = f.indexOf(d.format); i >= 0 ? f.splice(i, 1) : f.push(d.format); if (!f.length) return; set('workFormats', ['remote', 'hybrid', 'office'].filter(x => f.includes(x))); delete C.workFormat; render(); return; }
+  if (d.domain) { const only = (val('domains') || []).slice(), never = (val('excludeDomains') || []).slice(); const lc = x => x.toLowerCase() === d.domain.toLowerCase();
+    if (only.some(lc)) { only.splice(only.findIndex(lc), 1); never.push(d.domain); } else if (never.some(lc)) { never.splice(never.findIndex(lc), 1); } else only.push(d.domain);
+    C.domains = only; C.excludeDomains = never; changed(); render(); return; }
+  if (d.untag !== undefined) { const p = el.closest('[data-tags]').dataset.tags; const a = (val(p) || []).slice(); a.splice(+d.untag, 1); set(p, a); render(); return; }
+  if (el.id === 'addboard') { set('companyBoards', [...(val('companyBoards') || []), { ats: 'greenhouse', slug: '', company: '' }]); render(); return; }
+  if (d.delboard !== undefined) { const a = (val('companyBoards') || []).slice(); a.splice(+d.delboard, 1); set('companyBoards', a); render(); return; }
+  if (el.id === 'addfeed') { set('extraFeeds', [...(val('extraFeeds') || []), { name: '', url: '' }]); render(); return; }
+  if (d.delfeed !== undefined) { const a = (val('extraFeeds') || []).slice(); a.splice(+d.delfeed, 1); set('extraFeeds', a); render(); return; }
+  if (d.up || d.down) { const p = d.up || d.down; const o = (val('ai.providers') || []).slice(); const i = o.indexOf(p); const j = d.up ? i - 1 : i + 1; [o[i], o[j]] = [o[j], o[i]]; set('ai.providers', o); render(); return; }
+  if (d.cvtab) { cvTab = d.cvtab; render(); return; }
+  if (d.cvadd) { const p = `candidate.base.${cvTab}.${d.cvadd}`; const a = (val(p) || []).slice(); a.push(d.cvadd === 'summary' ? '' : d.cvadd === 'jobs' ? { title: '', company: '', domain: '', dates: '', bullets: [] } : ['', '']); set(p, a); render(); return; }
+  if (d.cvdel) { const [k, i] = d.cvdel.split('.'); const p = `candidate.base.${cvTab}.${k}`; const a = (val(p) || []).slice(); a.splice(+i, 1); set(p, a); render(); return; }
+  if (el.id === 'cvremove') { const b = { ...val('candidate.base') }; delete b[cvTab]; set('candidate.base', b); cvTab = 'default'; render(); return; }
+  if (d.test) { el.textContent = t('testing'); const values = {}; for (const k of Object.keys(keyDraft)) if (keyDraft[k]) values[k] = keyDraft[k];
+    const r = await api('test', { what: d.test, values }).catch(err => ({ ok: false, message: err.message })); el.textContent = t('test'); toast(r.message, r.ok ? 'ok' : 'bad'); return; }
+  if (el.id === 'savekeys') { const r = await api('keys', { values: keyDraft }); if (r.ok) { S.keys = r.keys; for (const k in keyDraft) delete keyDraft[k]; toast(t('keysSaved')); render(); } return; }
+  if (el.id === 'save') return save();
+  if (el.id === 'revert') { C = JSON.parse(saved); render(); return; }
+});
+document.addEventListener('input', e => {
+  const el = e.target, d = el.dataset;
+  if (d.path) { const n = el.type === 'number'; set(d.path, n ? (el.value === '' ? 0 : Number(el.value)) : el.value); if (d.path === 'candidate.name') chrome(); return; }
+  if (d.lines) { set(d.lines, el.value.split('\n').map(s => s.trim()).filter(Boolean)); return; }
+  if (d.range) { set(d.range, Number(el.value)); el.nextElementSibling.textContent = el.value + (d.range === 'maxAgeDays' ? ' ' + t('days') : ''); return; }
+  if (d.key) { keyDraft[d.key] = el.value; return; }
+  if (d.board) { const [i, k] = d.board.split('.'); const a = (val('companyBoards') || []).map(x => ({ ...x })); a[+i][k] = el.value; set('companyBoards', a); return; }
+  if (d.feed) { const [i, k] = d.feed.split('.'); const a = (val('extraFeeds') || []).map(x => ({ ...x })); a[+i][k] = el.value; set('extraFeeds', a); return; }
+  if (d.model) { set('ai.models', { ...(val('ai.models') || {}), [d.model]: el.value }); if (!el.value) { const m = { ...val('ai.models') }; delete m[d.model]; set('ai.models', m); } return; }
+  if (el.id === 'rolesearch') { window.roleQuery = el.value; const pos = el.selectionStart; render(); const s = $('#rolesearch'); s.focus(); s.setSelectionRange(pos, pos); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, d = el.dataset;
+  if (d.bool) { set(d.bool, el.checked); return; }
+  if (el.id === 'allroles') { set('roles', el.checked ? 'all' : ['qa']); render(); return; }
+  if (d.source) { const s = { ...(val('sources') || {}) }; s[d.source] = { ...(s[d.source] || {}), enabled: el.checked }; if (el.checked) delete s[d.source].enabled; if (!Object.keys(s[d.source]).length) delete s[d.source]; set('sources', s); summary(); return; }
+  if (d.every) { const s = { ...(val('sources') || {}) }; s[d.every] = { ...(s[d.every] || {}), everyMinutes: Number(el.value) }; set('sources', s); return; }
+  if (d.provider) { let o = (val('ai.providers') || []).slice(); o = el.checked ? [...o, d.provider] : o.filter(x => x !== d.provider); if (!o.length) { el.checked = true; return; } set('ai.providers', o); render(); return; }
+  if (el.id === 'cvaddrole' && el.value) { const b = { ...(val('candidate.base') || {}) }; b[el.value] = JSON.parse(JSON.stringify(b.default || { headline: '', summary: [''], jobs: [], skills: [] })); set('candidate.base', b); cvTab = el.value; render(); }
+});
+document.addEventListener('keydown', e => {
+  const tagBox = e.target.closest && e.target.closest('[data-tags]');
+  if (tagBox && e.key === 'Enter') { e.preventDefault(); const v = e.target.value.trim().replace(/^@/, ''); if (!v) return; const p = tagBox.dataset.tags; set(p, [...(val(p) || []), v]); render(); const box = document.querySelector(`[data-tags="${p}"] input`); box && box.focus(); return; }
+  if (e.target.id === 'newdomain' && e.key === 'Enter') { const v = e.target.value.trim(); if (!v) return; C.domains = [...(val('domains') || []), v]; changed(); render(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); save(); }
+});
+window.addEventListener('beforeunload', e => { if (C && JSON.stringify(C) !== saved) { e.preventDefault(); e.returnValue = ''; } });
+
+async function save() {
+  if (JSON.stringify(C) === saved) return;
+  const r = await api('config', { config: C });
+  if (r.status === 200) { saved = JSON.stringify(C); lastCheck.warnings = r.warnings || []; toast(t('saved')); changed(); }
+  else { lastCheck.errors = r.errors || [r.error]; summary(); toast(t('saveFailed') + ': ' + (r.errors || [r.error]).join('; '), 'bad'); }
+}
+
+(async function start() {
+  try {
+    S = await api('state');
+    C = S.config; delete C.$schema; saved = JSON.stringify(C);
+    lastCheck = { errors: S.errors || [], warnings: S.warnings || [] };
+    render();
+  } catch (err) { $('#loading').textContent = err.message; }
+})();
+</script>
+</body>
+</html>
