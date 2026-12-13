@@ -5,6 +5,10 @@ Start here: http://localhost:5678 → workflow → **Executions**. Open the late
 | Symptom | Cause | Fix |
 |---|---|---|
 | `access to env vars denied` in Terminal | n8n was started without the keys | Stop it (Ctrl+C) and start with `~/start-n8n.command` |
+| `EACCES: permission denied` on `npm install -g n8n` | No rights to install globally | `sudo npm install -g n8n` |
+| Publish refused, "issues" on LinkedIn alert emails | IMAP credential missing | Create the `Gmail IMAP` credential (setup step 8) or delete the node |
+| Cards never arrive, runs are green | `TELEGRAM_CHAT_ID` missing or you never pressed Start in your bot | The start window names missing keys; open the bot and press Start |
+| Dozens of unrelated cards | Default settings show every role | Set `roles` and filters in `~/.ajh/config.json` (setup step 10) |
 | `port 5678 is already in use` | Another n8n is running | `pkill -f n8n`, then start again |
 | No runs in Executions | Workflow not published or n8n not running | Press Publish; check the Terminal window |
 | Runs succeed, no cards | All vacancies filtered or already sent | Read the daily digest: it lists why vacancies were dropped; see below |

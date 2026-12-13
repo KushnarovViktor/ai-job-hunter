@@ -13,5 +13,6 @@
     "Python"
   ],
   "linkedin": "python developer",
-  "skills": "Python, Django/FastAPI/Flask, SQL, REST, async, Docker"
+  "skills": "Python, Django/FastAPI/Flask, SQL, REST, async, Docker",
+  "group": "engineering"
 }

@@ -14,5 +14,6 @@
     "DevOps"
   ],
   "linkedin": "devops engineer",
-  "skills": "AWS/GCP/Azure, Kubernetes, Terraform, CI/CD, monitoring, Linux"
+  "skills": "AWS/GCP/Azure, Kubernetes, Terraform, CI/CD, monitoring, Linux",
+  "group": "infra"
 }

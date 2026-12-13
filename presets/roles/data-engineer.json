@@ -12,5 +12,6 @@
   ],
   "djinniVerified": [],
   "linkedin": "data engineer",
-  "skills": "SQL, Python or Scala, Spark, Airflow, DWH, cloud data platforms"
+  "skills": "SQL, Python or Scala, Spark, Airflow, DWH, cloud data platforms",
+  "group": "data"
 }

@@ -123,6 +123,28 @@
         "remote"
       ]
     },
+    "workFormats": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "remote",
+          "hybrid",
+          "office"
+        ]
+      }
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excludeDomains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "locationCheck": {
       "type": "boolean"
     },
@@ -291,30 +313,7 @@
       }
     },
     "candidate": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "livesIn": {
-          "type": "string"
-        },
-        "profile": {
-          "type": "string"
-        },
-        "ndaRule": {
-          "type": "string"
-        },
-        "ndaWords": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "base": {
-          "type": "object"
-        }
-      }
+      "type": "object"
     }
   },
   "additionalProperties": false

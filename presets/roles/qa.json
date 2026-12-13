@@ -23,5 +23,6 @@
       "name": "ingamejob_qa",
       "requireCompany": true
     }
-  ]
+  ],
+  "group": "qa"
 }

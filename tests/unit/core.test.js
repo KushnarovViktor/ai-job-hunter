@@ -39,7 +39,7 @@ test('config: defaults, validation errors, unknown role and market', () => {
   assert.equal(ok.cfg.maxPerRun, 5);
   const open = resolveConfig({}, presets, {});
   assert.deepEqual(open.errors, []);
-  assert.equal(open.cfg.maxPerRun, 10);
+  assert.equal(open.cfg.maxPerRun, 3);
   assert.equal(open.roles.length, Object.keys(presets.roles).length, 'all roles by default');
   assert.deepEqual([open.cfg.minLevel, open.cfg.workFormat, open.cfg.minScore, open.cfg.locationCheck], ['any', 'any', 0, false]);
   const bad = resolveConfig({ market: 'mars', roles: ['wizard'], minLevel: 'god' }, presets, {});
@@ -127,4 +127,22 @@ test('live run fixes: analytics is not marketing, salary ranges keep a hyphen', 
   const r = parseResult(JSON.stringify({ score: 10, salary: '$115,000 – $135,000 USD', summary: 'Good role — apply' }));
   assert.equal(r.salary, '$115,000-$135,000 USD');
   assert.equal(r.summary, 'Good role, apply');
+});
+
+test('work formats and domains', () => {
+  const mk = c => resolveConfig(c, presets, {}).cfg;
+  const ai = p => ({ score: 80, work_format: 'remote', location_allowed: 'yes', domain: 'Fintech', ...p });
+  const v = { company: 'X' };
+  const hybridOk = mk({ workFormats: ['remote', 'hybrid'] });
+  assert.equal(decide({ v, ai: ai({ work_format: 'hybrid' }), cfg: hybridOk }).send, true);
+  assert.equal(decide({ v, ai: ai({ work_format: 'office' }), cfg: hybridOk }).reason, 'office');
+  const officeOnly = mk({ workFormats: ['office'] });
+  assert.equal(decide({ v, ai: ai(), cfg: officeOnly }).reason, 'format');
+  assert.deepEqual(mk({ workFormat: 'remote' }).workFormats, ['remote']);
+  const dom = mk({ domains: ['Fintech', 'iGaming'], excludeDomains: ['Crypto'] });
+  assert.equal(decide({ v, ai: ai(), cfg: dom }).send, true);
+  assert.equal(decide({ v, ai: ai({ domain: 'Telecom' }), cfg: dom }).reason, 'domain');
+  assert.equal(decide({ v, ai: ai({ domain: '' }), cfg: dom }).send, true, 'unknown domain passes');
+  assert.equal(decide({ v, ai: ai({ domain: 'Crypto' }), cfg: mk({ excludeDomains: ['crypto'] }) }).reason, 'domain');
+  assert.ok(resolveConfig({ workFormats: ['moon'] }, presets, {}).errors.length);
 });

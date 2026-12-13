@@ -13,5 +13,6 @@
     "QA Automation"
   ],
   "linkedin": "QA automation engineer",
-  "skills": "test automation frameworks (Playwright, Cypress, Selenium), JS/TS, Java or Python, CI pipelines, API automation"
+  "skills": "test automation frameworks (Playwright, Cypress, Selenium), JS/TS, Java or Python, CI pipelines, API automation",
+  "group": "qa"
 }

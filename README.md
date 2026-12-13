@@ -20,6 +20,7 @@ A free, self-hosted job search assistant for **any IT role**, built on [n8n](htt
 
 ## What is new in 2.0
 
+- **Settings panel:** `npm run ui` opens a local page where roles, formats, domains, filters, companies, sources, AI, your profile, base CV and keys are set with clicks, with live checks and key tests.
 - **Works out of the box:** with default settings it shows every IT vacancy it finds; you turn on only the filters you need.
 - **29 role presets**: QA, QA Automation, Release, Project, Product, Business and Data Analyst, Data and ML engineers, Front-end, Python, Java, .NET, Node.js, PHP, Go, Full-stack, iOS, Android, Flutter / React Native, DevOps, Security, Design, Support, Technical Writer, Scrum Master, Recruiter, Marketing, Sales. Or describe your own role in five lines.
 - **Markets as presets:** Ukraine (stable), Europe remote and Global remote (preview).
@@ -34,6 +35,8 @@ v1 (QA and PM in Ukraine, settings inside nodes) is kept in [legacy/v1](legacy/v
 
 ## Screenshots
 
+![Settings panel](docs/images/settings.png)
+
 | Vacancy card | Cover letter | Tailored CV |
 |---|---|---|
 | ![Card](docs/images/card.png) | ![Letter](docs/images/letter.png) | ![CV reply](docs/images/cv.png) |
@@ -43,10 +46,10 @@ Screenshots show example data (Alex Example, Example Company).
 ## Quick start
 
 1. Install Node.js 22 and n8n: `npm install -g n8n`.
-2. Clone this repo to `~/ai-job-hunter` and run `zsh scripts/setup.sh`.
-3. Fill in keys in `~/.n8n-keys` and your settings in `~/.ajh/config.json`. Check them: `npm run config -- ~/.ajh/config.json`.
-4. Start n8n with `~/start-n8n.command`, open http://localhost:5678, import both files from `workflows/`.
-5. Connect the Google and IMAP credentials, press **Publish** on both workflows.
+2. Clone this repo to `~/ai-job-hunter` and run `bash scripts/setup.sh`.
+3. Fill in keys in `~/.n8n-keys` and start n8n with `~/start-n8n.command`.
+4. Open http://localhost:5678 and import both files from `workflows/` (three dots → Import from File).
+5. Run `npm run ui` in the project folder and set your roles, filters and profile in the browser. Restart n8n, test with **Execute workflow**, then **Publish** both workflows.
 
 Full guide: **[docs/setup.md](docs/setup.md)**.
 
